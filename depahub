@@ -1,135 +1,495 @@
--- ULTRA SAFE HUB — минимум для теста
+--[[
+    ⚡ ULTIMATE HUB v5.0 — GAME CARDS EDITION ⚡
+    Каркас с карточками популярных игр.
+    Вставь свои URL в таблицу GAMES ниже.
+]]
+
 local Players = game:GetService("Players")
+local UIS     = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
 local LP = Players.LocalPlayer
 local PG = LP:WaitForChild("PlayerGui")
-local RunService = game:GetService("RunService")
-local UIS = game:GetService("UserInputService")
 
-if PG:FindFirstChild("SafeHub") then PG.SafeHub:Destroy() end
+if PG:FindFirstChild("GameHubV5") then PG.GameHubV5:Destroy() end
 
+-- ==================================================
+-- ⚙️ НАСТРОЙКА ИГР — ВСТАВЬ СВОИ URL СЮДА
+-- ==================================================
+local GAMES = {
+    {
+        name = "Blox Fruits",
+        placeId = 2753915549,
+        image = "rbxassetid://10063493547", -- картинка (можешь поменять)
+        color = Color3.fromRGB(80, 160, 90),
+        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
+    },
+    {
+        name = "Pet Simulator 99",
+        placeId = 8737899170,
+        image = "rbxassetid://14021567859",
+        color = Color3.fromRGB(200, 130, 50),
+        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
+    },
+    {
+        name = "Arsenal",
+        placeId = 286090429,
+        image = "rbxassetid://9217052456",
+        color = Color3.fromRGB(200, 60, 60),
+        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
+    },
+    {
+        name = "Bedwars",
+        placeId = 6872265039,
+        image = "rbxassetid://13706962824",
+        color = Color3.fromRGB(70, 120, 220),
+        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
+    },
+    {
+        name = "Murder Mystery 2",
+        placeId = 142823291,
+        image = "rbxassetid://8506799816",
+        color = Color3.fromRGB(140, 60, 180),
+        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
+    },
+    {
+        name = "Doors",
+        placeId = 6516141723,
+        image = "rbxassetid://14170432118",
+        color = Color3.fromRGB(60, 60, 80),
+        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
+    },
+}
+
+-- ==================================================
+-- 🎨 ТЕМА
+-- ==================================================
+local C = {
+    bg      = Color3.fromRGB(15, 15, 20),
+    sec     = Color3.fromRGB(24, 24, 32),
+    card    = Color3.fromRGB(32, 32, 42),
+    accent  = Color3.fromRGB(138, 43, 226),
+    accent2 = Color3.fromRGB(75, 0, 130),
+    text    = Color3.fromRGB(240, 240, 250),
+    sub     = Color3.fromRGB(150, 150, 170),
+    danger  = Color3.fromRGB(255, 60, 90),
+    ok      = Color3.fromRGB(0, 220, 120),
+    off     = Color3.fromRGB(55, 55, 70),
+}
+
+local function corner(p, r)
+    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 8); c.Parent = p
+end
+local function stroke(p, col, t)
+    local s = Instance.new("UIStroke"); s.Color = col or C.off; s.Thickness = t or 1; s.Parent = p
+end
+
+-- ==================================================
+-- 🖥 GUI
+-- ==================================================
 local sg = Instance.new("ScreenGui")
-sg.Name = "SafeHub"
+sg.Name = "GameHubV5"
 sg.ResetOnSpawn = false
+sg.DisplayOrder = 999
 sg.Parent = PG
 
-local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 520, 0, 360)
-main.Position = UDim2.new(0.5, -260, 0.5, -180)
-main.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-main.BorderSizePixel = 0
-main.Active = true
-main.Draggable = true
-main.Parent = sg
+local Main = Instance.new("Frame")
+Main.Size = UDim2.new(0, 620, 0, 440)
+Main.Position = UDim2.new(0.5, -310, 0.5, -220)
+Main.BackgroundColor3 = C.bg
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Active = true
+Main.Parent = sg
+corner(Main, 12); stroke(Main, C.off, 1)
 
-local uiC = Instance.new("UICorner")
-uiC.CornerRadius = UDim.new(0, 10)
-uiC.Parent = main
+local Top = Instance.new("Frame")
+Top.Size = UDim2.new(1, 0, 0, 42)
+Top.BackgroundColor3 = C.sec
+Top.BorderSizePixel = 0
+Top.Parent = Main
+corner(Top, 12)
 
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 40)
-title.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
-title.BorderSizePixel = 0
-title.Text = "⚡ ULTIMATE HUB — SAFE MODE"
-title.Font = Enum.Font.GothamBold
-title.TextSize = 14
-title.TextColor3 = Color3.fromRGB(240, 240, 250)
-title.Parent = main
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -100, 1, 0)
+Title.Position = UDim2.new(0, 16, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "⚡ GAME HUB"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 15
+Title.TextColor3 = C.text
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Top
 
-local tc = Instance.new("UICorner")
-tc.CornerRadius = UDim.new(0, 10)
-tc.Parent = title
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 26, 0, 26)
+Close.Position = UDim2.new(1, -34, 0, 8)
+Close.BackgroundColor3 = C.bg
+Close.Text = "✕"
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 14
+Close.TextColor3 = C.danger
+Close.BorderSizePixel = 0
+Close.AutoButtonColor = false
+Close.Parent = Top
+corner(Close, 6); stroke(Close, C.off, 1)
+Close.MouseButton1Click:Connect(function() sg:Destroy() end)
 
--- простая кнопка закрытия
-local close = Instance.new("TextButton")
-close.Size = UDim2.new(0, 26, 0, 26)
-close.Position = UDim2.new(1, -34, 0, 7)
-close.BackgroundColor3 = Color3.fromRGB(60, 30, 40)
-close.Text = "✕"
-close.TextColor3 = Color3.fromRGB(255, 255, 255)
-close.Font = Enum.Font.GothamBold
-close.TextSize = 14
-close.BorderSizePixel = 0
-close.Parent = main
-local cc = Instance.new("UICorner")
-cc.CornerRadius = UDim.new(0, 6)
-cc.Parent = close
-close.MouseButton1Click:Connect(function() sg:Destroy() end)
-
--- контейнер кнопок
-local list = Instance.new("ScrollingFrame")
-list.Size = UDim2.new(1, -20, 1, -55)
-list.Position = UDim2.new(0, 10, 0, 45)
-list.BackgroundTransparency = 1
-list.BorderSizePixel = 0
-list.ScrollBarThickness = 4
-list.CanvasSize = UDim2.new(0, 0, 0, 1500)
-list.Parent = main
-
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 6)
-layout.SortOrder = Enum.SortOrder.LayoutOrder
-layout.Parent = list
-
-local function mkBtn(text, cb)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, 0, 0, 36)
-    b.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
-    b.Text = text
-    b.Font = Enum.Font.GothamBold
-    b.TextSize = 13
-    b.TextColor3 = Color3.fromRGB(240, 240, 250)
-    b.BorderSizePixel = 0
-    b.AutoButtonColor = true
-    b.Parent = list
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, 6)
-    c.Parent = b
-    b.MouseButton1Click:Connect(function()
-        local ok, err = pcall(cb)
-        if not ok then warn("[HUB ERROR] "..tostring(err)) end
+-- drag
+do
+    local dragging, dragInput, dragStart, startPos
+    Top.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            dragging = true; dragStart = i.Position; startPos = Main.Position
+            i.Changed:Connect(function() if i.UserInputState == Enum.UserInputState.End then dragging = false end end)
+        end
+    end)
+    Top.InputChanged:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch then dragInput = i end
+    end)
+    UIS.InputChanged:Connect(function(i)
+        if i == dragInput and dragging then
+            local d = i.Position - dragStart
+            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+        end
     end)
 end
 
-local function mkToggle(text, cb)
+-- ==================================================
+-- 📦 КОНТЕНТ
+-- ==================================================
+local Content = Instance.new("ScrollingFrame")
+Content.Size = UDim2.new(1, -20, 1, -55)
+Content.Position = UDim2.new(0, 10, 0, 45)
+Content.BackgroundTransparency = 1
+Content.BorderSizePixel = 0
+Content.ScrollBarThickness = 4
+Content.ScrollBarImageColor3 = C.accent
+Content.CanvasSize = UDim2.new(0, 0, 0, 1400)
+Content.Parent = Main
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 8)
+Layout.SortOrder = Enum.SortOrder.LayoutOrder
+Layout.Parent = Content
+
+-- ==================================================
+-- 🏷 СЕКЦИЯ
+-- ==================================================
+local function Section(title)
+    local f = Instance.new("Frame")
+    f.Size = UDim2.new(1, 0, 0, 24)
+    f.BackgroundTransparency = 1
+    f.Parent = Content
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, 0, 1, 0)
+    l.BackgroundTransparency = 1
+    l.Text = "▸ "..title:upper()
+    l.Font = Enum.Font.GothamBold
+    l.TextSize = 11
+    l.TextColor3 = C.accent
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = f
+end
+
+-- ==================================================
+-- 🎮 КАРТОЧКА ИГРЫ
+-- ==================================================
+local function GameCard(gameData)
+    local card = Instance.new("TextButton")
+    card.Size = UDim2.new(1, 0, 0, 90)
+    card.BackgroundColor3 = C.card
+    card.Text = ""
+    card.AutoButtonColor = false
+    card.BorderSizePixel = 0
+    card.Parent = Content
+    corner(card, 10); stroke(card, C.off, 1)
+
+    -- картинка
+    local img = Instance.new("ImageLabel")
+    img.Size = UDim2.new(0, 74, 0, 74)
+    img.Position = UDim2.new(0, 8, 0.5, -37)
+    img.BackgroundColor3 = C.bg
+    img.Image = gameData.image
+    img.ScaleType = Enum.ScaleType.Crop
+    img.BorderSizePixel = 0
+    img.Parent = card
+    corner(img, 8)
+
+    -- цветная полоска слева
+    local bar = Instance.new("Frame")
+    bar.Size = UDim2.new(0, 4, 1, -16)
+    bar.Position = UDim2.new(0, 0, 0, 8)
+    bar.BackgroundColor3 = gameData.color
+    bar.BorderSizePixel = 0
+    bar.Parent = card
+    corner(bar, 2)
+
+    -- название
+    local name = Instance.new("TextLabel")
+    name.Size = UDim2.new(1, -180, 0, 22)
+    name.Position = UDim2.new(0, 92, 0, 14)
+    name.BackgroundTransparency = 1
+    name.Text = gameData.name
+    name.Font = Enum.Font.GothamBold
+    name.TextSize = 15
+    name.TextColor3 = C.text
+    name.TextXAlignment = Enum.TextXAlignment.Left
+    name.Parent = card
+
+    -- PlaceID
+    local pid = Instance.new("TextLabel")
+    pid.Size = UDim2.new(1, -180, 0, 16)
+    pid.Position = UDim2.new(0, 92, 0, 36)
+    pid.BackgroundTransparency = 1
+    pid.Text = "PlaceID: "..gameData.placeId
+    pid.Font = Enum.Font.GothamMedium
+    pid.TextSize = 11
+    pid.TextColor3 = C.sub
+    pid.TextXAlignment = Enum.TextXAlignment.Left
+    pid.Parent = card
+
+    -- статус
+    local status = Instance.new("TextLabel")
+    status.Size = UDim2.new(1, -180, 0, 14)
+    status.Position = UDim2.new(0, 92, 0, 54)
+    status.BackgroundTransparency = 1
+    status.Text = ""
+    status.Font = Enum.Font.GothamMedium
+    status.TextSize = 11
+    status.TextColor3 = C.ok
+    status.TextXAlignment = Enum.TextXAlignment.Left
+    status.Parent = card
+
+    -- кнопка запуска
+    local run = Instance.new("TextButton")
+    run.Size = UDim2.new(0, 110, 0, 32)
+    run.Position = UDim2.new(1, -122, 0.5, -16)
+    run.BackgroundColor3 = gameData.color
+    run.Text = "ЗАПУСТИТЬ"
+    run.Font = Enum.Font.GothamBold
+    run.TextSize = 12
+    run.TextColor3 = Color3.new(1,1,1)
+    run.BorderSizePixel = 0
+    run.AutoButtonColor = false
+    run.Parent = card
+    corner(run, 6)
+
+    run.MouseEnter:Connect(function()
+        TweenService:Create(run, TweenInfo.new(0.15), {BackgroundColor3 = gameData.color:Lerp(Color3.new(0,0,0), 0.25)}):Play()
+    end)
+    run.MouseLeave:Connect(function()
+        TweenService:Create(run, TweenInfo.new(0.15), {BackgroundColor3 = gameData.color}):Play()
+    end)
+
+    -- проверка: в этой ли мы игре
+    local inThisGame = (game.PlaceId == gameData.placeId)
+    if inThisGame then
+        status.Text = "✔ Ты в этой игре"
+    elseif gameData.url == "" then
+        status.Text = "⚠ URL не задан"
+        status.TextColor3 = C.danger
+    end
+
+    run.MouseButton1Click:Connect(function()
+        if game.PlaceId ~= gameData.placeId then
+            status.Text = "✖ Ты не в этой игре (PlaceID: "..game.PlaceId..")"
+            status.TextColor3 = C.danger
+            task.wait(3)
+            status.Text = inThisGame and "✔ Ты в этой игре" or ""
+            status.TextColor3 = C.ok
+            return
+        end
+
+        if gameData.url == "" then
+            status.Text = "⚠ URL не задан в скрипте"
+            status.TextColor3 = C.danger
+            return
+        end
+
+        status.Text = "⏳ Запуск скрипта..."
+        status.TextColor3 = C.accent
+
+        local ok, err = pcall(function()
+            loadstring(game:HttpGet(gameData.url))()
+        end)
+
+        if ok then
+            status.Text = "✔ Скрипт запущен"
+            status.TextColor3 = C.ok
+        else
+            status.Text = "✖ Ошибка: "..tostring(err):sub(1, 40)
+            status.TextColor3 = C.danger
+        end
+    end)
+end
+
+Section("Игры — нажми карточку")
+for _, g in ipairs(GAMES) do
+    GameCard(g)
+end
+
+-- ==================================================
+-- 🧰 УНИВЕРСАЛЬНЫЕ ЧИТЫ
+-- ==================================================
+Section("Универсальное — Скорость")
+local State = {Speed = false, SpeedVal = 60}
+
+local function Toggle(text, default, cb)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, 0, 0, 36)
-    b.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
-    b.Text = text.."  [OFF]"
-    b.Font = Enum.Font.GothamBold
-    b.TextSize = 13
-    b.TextColor3 = Color3.fromRGB(240, 240, 250)
+    b.Size = UDim2.new(1, 0, 0, 34)
+    b.BackgroundColor3 = C.sec
+    b.Text = ""
+    b.AutoButtonColor = false
     b.BorderSizePixel = 0
-    b.Parent = list
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, 6)
-    c.Parent = b
-    local state = false
+    b.Parent = Content
+    corner(b, 6); stroke(b, C.off, 1)
+
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, -60, 1, 0)
+    l.Position = UDim2.new(0, 12, 0, 0)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.Font = Enum.Font.GothamMedium
+    l.TextSize = 13
+    l.TextColor3 = C.text
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = b
+
+    local bg = Instance.new("Frame")
+    bg.Size = UDim2.new(0, 38, 0, 20)
+    bg.Position = UDim2.new(1, -50, 0.5, -10)
+    bg.BackgroundColor3 = default and C.accent or C.off
+    bg.BorderSizePixel = 0
+    bg.Parent = b
+    corner(bg, 10)
+
+    local dot = Instance.new("Frame")
+    dot.Size = UDim2.new(0, 14, 0, 14)
+    dot.Position = default and UDim2.new(1,-17,0.5,-7) or UDim2.new(0,3,0.5,-7)
+    dot.BackgroundColor3 = C.text
+    dot.BorderSizePixel = 0
+    dot.Parent = bg
+    corner(dot, 7)
+
+    local state = default
     b.MouseButton1Click:Connect(function()
         state = not state
-        b.Text = text.."  "..(state and "[ON]" or "[OFF]")
-        b.BackgroundColor3 = state and Color3.fromRGB(80, 30, 130) or Color3.fromRGB(35, 35, 45)
-        local ok, err = pcall(cb, state)
-        if not ok then warn("[HUB ERROR] "..tostring(err)) end
+        TweenService:Create(bg, TweenInfo.new(0.2), {BackgroundColor3 = state and C.accent or C.off}):Play()
+        TweenService:Create(dot, TweenInfo.new(0.2), {Position = state and UDim2.new(1,-17,0.5,-7) or UDim2.new(0,3,0.5,-7)}):Play()
+        pcall(cb, state)
+    end)
+    if default then pcall(cb, true) end
+end
+
+Toggle("Ускорение ходьбы", false, function(on)
+    State.Speed = on
+    if State.SpeedConn then State.SpeedConn:Disconnect() end
+    if on then
+        State.SpeedConn = RunService.Heartbeat:Connect(function()
+            local c = LP.Character
+            local h = c and c:FindFirstChildOfClass("Humanoid")
+            if h then h.WalkSpeed = State.SpeedVal end
+        end)
+    else
+        local c = LP.Character
+        local h = c and c:FindFirstChildOfClass("Humanoid")
+        if h then h.WalkSpeed = 16 end
+    end
+end)
+
+-- слайдер
+do
+    local h = Instance.new("Frame")
+    h.Size = UDim2.new(1, 0, 0, 50)
+    h.BackgroundColor3 = C.sec
+    h.BorderSizePixel = 0
+    h.Parent = Content
+    corner(h, 6); stroke(h, C.off, 1)
+
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, -90, 0, 22)
+    l.Position = UDim2.new(0, 12, 0, 4)
+    l.BackgroundTransparency = 1
+    l.Text = "Скорость (значение)"
+    l.Font = Enum.Font.GothamMedium
+    l.TextSize = 13
+    l.TextColor3 = C.text
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = h
+
+    local v = Instance.new("TextLabel")
+    v.Size = UDim2.new(0, 70, 0, 22)
+    v.Position = UDim2.new(1, -80, 0, 4)
+    v.BackgroundTransparency = 1
+    v.Text = "60"
+    v.Font = Enum.Font.GothamBold
+    v.TextSize = 12
+    v.TextColor3 = C.accent
+    v.TextXAlignment = Enum.TextXAlignment.Right
+    v.Parent = h
+
+    local bg = Instance.new("Frame")
+    bg.Size = UDim2.new(1, -24, 0, 6)
+    bg.Position = UDim2.new(0, 12, 1, -14)
+    bg.BackgroundColor3 = C.off
+    bg.BorderSizePixel = 0
+    bg.Parent = h
+    corner(bg, 3)
+
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.new(0.15, 0, 1, 0)
+    fill.BackgroundColor3 = C.accent
+    fill.BorderSizePixel = 0
+    fill.Parent = bg
+    corner(fill, 3)
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 1, 0)
+    btn.BackgroundTransparency = 1
+    btn.Text = ""
+    btn.Parent = bg
+
+    local dragging = false
+    local function update(input)
+        local rel = math.clamp((input.Position.X - bg.AbsolutePosition.X) / bg.AbsoluteSize.X, 0, 1)
+        local val = math.floor(16 + (300-16)*rel + 0.5)
+        fill.Size = UDim2.new(rel, 0, 1, 0)
+        v.Text = tostring(val)
+        State.SpeedVal = val
+        if State.Speed then
+            local c = LP.Character
+            local hu = c and c:FindFirstChildOfClass("Humanoid")
+            if hu then hu.WalkSpeed = val end
+        end
+    end
+    btn.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            dragging = true; update(i)
+        end
+    end)
+    UIS.InputEnded:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = false end
+    end)
+    UIS.InputChanged:Connect(function(i)
+        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then update(i) end
     end)
 end
 
--- ФУНКЦИИ
-mkToggle("Ускорение ходьбы (60)", function(on)
-    local h = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
-    if h then h.WalkSpeed = on and 60 or 16 end
-end)
-
-mkToggle("Мощный прыжок", function(on)
-    local h = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+Toggle("Мощный прыжок", false, function(on)
+    local c = LP.Character
+    local h = c and c:FindFirstChildOfClass("Humanoid")
     if h then
         h.UseJumpPower = true
         h.JumpPower = on and 150 or 50
     end
 end)
 
-mkToggle("Noclip", function(on)
+Toggle("Noclip", false, function(on)
+    if State.NoclipConn then State.NoclipConn:Disconnect() end
     if on then
-        _G.noclipConn = RunService.Stepped:Connect(function()
+        State.NoclipConn = RunService.Stepped:Connect(function()
             local c = LP.Character
             if c then
                 for _, p in ipairs(c:GetDescendants()) do
@@ -137,12 +497,10 @@ mkToggle("Noclip", function(on)
                 end
             end
         end)
-    else
-        if _G.noclipConn then _G.noclipConn:Disconnect() end
     end
 end)
 
-mkToggle("FullBright", function(on)
+Toggle("FullBright", false, function(on)
     local L = game:GetService("Lighting")
     if on then
         L.Ambient = Color3.fromRGB(255,255,255)
@@ -155,29 +513,90 @@ mkToggle("FullBright", function(on)
     end
 end)
 
-mkButton = mkBtn
-mkBtn("Прыжок в воздухе", function()
-    local c = LP.Character
-    local h = c and c:FindFirstChildOfClass("Humanoid")
-    local hrp = c and c:FindFirstChild("HumanoidRootPart")
-    if h and hrp then
-        hrp.Velocity = hrp.Velocity + Vector3.new(0, 60, 0)
-    end
-end)
+Section("Универсальное — Действия")
 
-mkBtn("Rejoin", function()
-    game:GetService("TeleportService"):Teleport(game.PlaceId, LP)
-end)
+local function Button(text, cb)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, 0, 0, 34)
+    b.BackgroundColor3 = C.sec
+    b.Text = text
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 13
+    b.TextColor3 = C.text
+    b.AutoButtonColor = false
+    b.BorderSizePixel = 0
+    b.Parent = Content
+    corner(b, 6); stroke(b, C.off, 1)
+    b.MouseEnter:Connect(function()
+        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = C.accent2}):Play()
+    end)
+    b.MouseLeave:Connect(function()
+        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = C.sec}):Play()
+    end)
+    b.MouseButton1Click:Connect(function() pcall(cb) end)
+end
 
-mkBtn("Respawn", function()
-    if LP.Character then LP.Character:BreakJoints() end
-end)
-
-mkBtn("Anti-AFK (вкл)", function()
+Button("Anti-AFK (включить)", function()
     LP.Idled:Connect(function()
         game:GetService("VirtualUser"):CaptureController()
         game:GetService("VirtualUser"):ClickButton2(Vector2.new())
     end)
 end)
 
-print("[SAFE HUB] Загружен!")
+Button("Rejoin", function()
+    game:GetService("TeleportService"):Teleport(game.PlaceId, LP)
+end)
+
+Button("Respawn", function()
+    if LP.Character then LP.Character:BreakJoints() end
+end)
+
+Button("Копировать ник", function()
+    if setclipboard then setclipboard(LP.Name) end
+end)
+
+Section("Информация")
+local info = Instance.new("TextLabel")
+info.Size = UDim2.new(1, 0, 0, 24)
+info.BackgroundTransparency = 1
+info.Text = "Текущая игра: "..game.PlaceId.."  •  Игроков: "..#Players:GetPlayers().."/"..Players.MaxPlayers
+info.Font = Enum.Font.GothamMedium
+info.TextSize = 12
+info.TextColor3 = C.sub
+info.TextXAlignment = Enum.TextXAlignment.Left
+info.Parent = Content
+
+-- автообновление размера канваса
+Content.ChildAdded:Connect(function()
+    task.wait()
+    local y = 0
+    for _, c in ipairs(Content:GetChildren()) do
+        if c:IsA("GuiObject") then
+            y = y + c.Size.Y.Offset + 8
+        end
+    end
+    Content.CanvasSize = UDim2.new(0, 0, 0, y + 20)
+end)
+
+-- уведомление
+local notif = Instance.new("Frame")
+notif.Size = UDim2.new(0, 280, 0, 44)
+notif.Position = UDim2.new(1, -300, 0, 20)
+notif.BackgroundColor3 = C.sec
+notif.BorderSizePixel = 0
+notif.Parent = sg
+corner(notif, 8); stroke(notif, C.accent, 1)
+local nl = Instance.new("TextLabel")
+nl.Size = UDim2.new(1, -20, 1, 0)
+nl.Position = UDim2.new(0, 12, 0, 0)
+nl.BackgroundTransparency = 1
+nl.Text = "⚡ Game Hub загружен!"
+nl.Font = Enum.Font.GothamBold
+nl.TextSize = 13
+nl.TextColor3 = C.text
+nl.TextXAlignment = Enum.TextXAlignment.Left
+nl.Parent = notif
+task.wait(3)
+notif:Destroy()
+
+print("[Game Hub v5] Загружен. Текущая игра PlaceID: "..game.PlaceId)
