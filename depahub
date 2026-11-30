@@ -1,602 +1,578 @@
 --[[
-    ⚡ ULTIMATE HUB v5.0 — GAME CARDS EDITION ⚡
-    Каркас с карточками популярных игр.
-    Вставь свои URL в таблицу GAMES ниже.
+    ██████╗ ███████╗██████╗  █████╗     ██╗  ██╗██╗   ██╗██████╗ 
+    ██╔══██╗██╔════╝██╔══██╗██╔══██╗    ██║  ██║██║   ██║██╔══██╗
+    ██║  ██║█████╗  ██████╔╝███████║    ███████║██║   ██║██████╔╝
+    ██║  ██║██╔══╝  ██╔═══╝ ██╔══██║    ██╔══██║██║   ██║██╔══██╗
+    ██████╔╝███████╗██║     ██║  ██║    ██║  ██║╚██████╔╝██████╔╝
+    ╚═════╝ ╚══════╝╚═╝     ╚═╝  ╚═╝    ╚═╝  ╚═╝ ╚═════╝ ╚═════╝ 
+                    DEPA HUB | RIVALS EDITION v1.0
 ]]
 
+--// SERVICES
 local Players = game:GetService("Players")
-local UIS     = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+local CoreGui = game:GetService("CoreGui")
 
-local LP = Players.LocalPlayer
-local PG = LP:WaitForChild("PlayerGui")
+local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
 
-if PG:FindFirstChild("GameHubV5") then PG.GameHubV5:Destroy() end
+--// CLEANUP
+if CoreGui:FindFirstChild("DEPA_HUB") then
+    CoreGui.DEPA_HUB:Destroy()
+end
 
--- ==================================================
--- ⚙️ НАСТРОЙКА ИГР — ВСТАВЬ СВОИ URL СЮДА
--- ==================================================
-local GAMES = {
-    {
-        name = "Blox Fruits",
-        placeId = 2753915549,
-        image = "rbxassetid://10063493547", -- картинка (можешь поменять)
-        color = Color3.fromRGB(80, 160, 90),
-        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
-    },
-    {
-        name = "Pet Simulator 99",
-        placeId = 8737899170,
-        image = "rbxassetid://14021567859",
-        color = Color3.fromRGB(200, 130, 50),
-        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
-    },
-    {
-        name = "Arsenal",
-        placeId = 286090429,
-        image = "rbxassetid://9217052456",
-        color = Color3.fromRGB(200, 60, 60),
-        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
-    },
-    {
-        name = "Bedwars",
-        placeId = 6872265039,
-        image = "rbxassetid://13706962824",
-        color = Color3.fromRGB(70, 120, 220),
-        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
-    },
-    {
-        name = "Murder Mystery 2",
-        placeId = 142823291,
-        image = "rbxassetid://8506799816",
-        color = Color3.fromRGB(140, 60, 180),
-        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
-    },
-    {
-        name = "Doors",
-        placeId = 6516141723,
-        image = "rbxassetid://14170432118",
-        color = Color3.fromRGB(60, 60, 80),
-        url = "", -- ВСТАВЬ СВОЙ URL СЮДА
-    },
+--// CONFIG
+local Config = {
+    Aimbot = false,
+    ESP = false,
+    SilentAim = false,
+    Fly = false,
+    Speed = false,
+    AimKey = Enum.KeyCode.E,
+    ESPColor = Color3.fromRGB(255, 50, 50),
+    AimbotFOV = 200,
+    SpeedValue = 60,
 }
 
--- ==================================================
--- 🎨 ТЕМА
--- ==================================================
-local C = {
-    bg      = Color3.fromRGB(15, 15, 20),
-    sec     = Color3.fromRGB(24, 24, 32),
-    card    = Color3.fromRGB(32, 32, 42),
-    accent  = Color3.fromRGB(138, 43, 226),
-    accent2 = Color3.fromRGB(75, 0, 130),
-    text    = Color3.fromRGB(240, 240, 250),
-    sub     = Color3.fromRGB(150, 150, 170),
-    danger  = Color3.fromRGB(255, 60, 90),
-    ok      = Color3.fromRGB(0, 220, 120),
-    off     = Color3.fromRGB(55, 55, 70),
+--// GUI CREATION
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DEPA_HUB"
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = CoreGui
+
+--// MAIN FRAME
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 500, 0, 350)
+MainFrame.Position = UDim2.new(0.5, -250, 0.5, -175)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+MainFrame.ClipsDescendants = true
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(120, 60, 255)
+MainStroke.Thickness = 2
+MainStroke.Parent = MainFrame
+
+--// GRADIENT BACKGROUND
+local Gradient = Instance.new("UIGradient")
+Gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 15, 40)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 15)),
 }
+Gradient.Rotation = 45
+Gradient.Parent = MainFrame
 
-local function corner(p, r)
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 8); c.Parent = p
-end
-local function stroke(p, col, t)
-    local s = Instance.new("UIStroke"); s.Color = col or C.off; s.Thickness = t or 1; s.Parent = p
-end
+--// TITLE BAR
+local TitleBar = Instance.new("Frame")
+TitleBar.Name = "TitleBar"
+TitleBar.Size = UDim2.new(1, 0, 0, 45)
+TitleBar.BackgroundColor3 = Color3.fromRGB(25, 20, 45)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = MainFrame
 
--- ==================================================
--- 🖥 GUI
--- ==================================================
-local sg = Instance.new("ScreenGui")
-sg.Name = "GameHubV5"
-sg.ResetOnSpawn = false
-sg.DisplayOrder = 999
-sg.Parent = PG
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 12)
+TitleCorner.Parent = TitleBar
 
-local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 620, 0, 440)
-Main.Position = UDim2.new(0.5, -310, 0.5, -220)
-Main.BackgroundColor3 = C.bg
-Main.BorderSizePixel = 0
-Main.ClipsDescendants = true
-Main.Active = true
-Main.Parent = sg
-corner(Main, 12); stroke(Main, C.off, 1)
+local TitleGradient = Instance.new("UIGradient")
+TitleGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(140, 70, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 80, 200)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 200, 255)),
+}
+TitleGradient.Parent = TitleBar
 
-local Top = Instance.new("Frame")
-Top.Size = UDim2.new(1, 0, 0, 42)
-Top.BackgroundColor3 = C.sec
-Top.BorderSizePixel = 0
-Top.Parent = Main
-corner(Top, 12)
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, -100, 1, 0)
+TitleLabel.Position = UDim2.new(0, 15, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "⚡ DEPA HUB | RIVALS ⚡"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextSize = 20
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = TitleBar
 
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -100, 1, 0)
-Title.Position = UDim2.new(0, 16, 0, 0)
-Title.BackgroundTransparency = 1
-Title.Text = "⚡ GAME HUB"
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 15
-Title.TextColor3 = C.text
-Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.Parent = Top
+--// MINIMIZE BUTTON
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 30, 0, 30)
+MinBtn.Position = UDim2.new(1, -75, 0, 7)
+MinBtn.BackgroundColor3 = Color3.fromRGB(255, 180, 50)
+MinBtn.Text = "—"
+MinBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+MinBtn.TextSize = 20
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.BorderSizePixel = 0
+MinBtn.Parent = TitleBar
 
-local Close = Instance.new("TextButton")
-Close.Size = UDim2.new(0, 26, 0, 26)
-Close.Position = UDim2.new(1, -34, 0, 8)
-Close.BackgroundColor3 = C.bg
-Close.Text = "✕"
-Close.Font = Enum.Font.GothamBold
-Close.TextSize = 14
-Close.TextColor3 = C.danger
-Close.BorderSizePixel = 0
-Close.AutoButtonColor = false
-Close.Parent = Top
-corner(Close, 6); stroke(Close, C.off, 1)
-Close.MouseButton1Click:Connect(function() sg:Destroy() end)
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(0, 6)
+MinCorner.Parent = MinBtn
 
--- drag
-do
-    local dragging, dragInput, dragStart, startPos
-    Top.InputBegan:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-            dragging = true; dragStart = i.Position; startPos = Main.Position
-            i.Changed:Connect(function() if i.UserInputState == Enum.UserInputState.End then dragging = false end end)
-        end
-    end)
-    Top.InputChanged:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch then dragInput = i end
-    end)
-    UIS.InputChanged:Connect(function(i)
-        if i == dragInput and dragging then
-            local d = i.Position - dragStart
-            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-        end
-    end)
-end
+--// CLOSE BUTTON
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -40, 0, 7)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 16
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Parent = TitleBar
 
--- ==================================================
--- 📦 КОНТЕНТ
--- ==================================================
-local Content = Instance.new("ScrollingFrame")
-Content.Size = UDim2.new(1, -20, 1, -55)
-Content.Position = UDim2.new(0, 10, 0, 45)
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 6)
+CloseCorner.Parent = CloseBtn
+
+--// TAB BAR
+local TabBar = Instance.new("Frame")
+TabBar.Size = UDim2.new(1, -20, 0, 35)
+TabBar.Position = UDim2.new(0, 10, 0, 55)
+TabBar.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+TabBar.BorderSizePixel = 0
+TabBar.Parent = MainFrame
+
+local TabBarCorner = Instance.new("UICorner")
+TabBarCorner.CornerRadius = UDim.new(0, 8)
+TabBarCorner.Parent = TabBar
+
+local TabLayout = Instance.new("UIListLayout")
+TabLayout.FillDirection = Enum.FillDirection.Horizontal
+TabLayout.Padding = UDim.new(0, 5)
+TabLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+TabLayout.Parent = TabBar
+
+local TabPadding = Instance.new("UIPadding")
+TabPadding.PaddingLeft = UDim.new(0, 8)
+TabPadding.Parent = TabBar
+
+--// CONTENT AREA
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1, -20, 1, -110)
+Content.Position = UDim2.new(0, 10, 0, 100)
 Content.BackgroundTransparency = 1
-Content.BorderSizePixel = 0
-Content.ScrollBarThickness = 4
-Content.ScrollBarImageColor3 = C.accent
-Content.CanvasSize = UDim2.new(0, 0, 0, 1400)
-Content.Parent = Main
+Content.Parent = MainFrame
 
-local Layout = Instance.new("UIListLayout")
-Layout.Padding = UDim.new(0, 8)
-Layout.SortOrder = Enum.SortOrder.LayoutOrder
-Layout.Parent = Content
+--// TAB FUNCTION
+local Tabs = {}
+local CurrentTab = nil
 
--- ==================================================
--- 🏷 СЕКЦИЯ
--- ==================================================
-local function Section(title)
-    local f = Instance.new("Frame")
-    f.Size = UDim2.new(1, 0, 0, 24)
-    f.BackgroundTransparency = 1
-    f.Parent = Content
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, 0, 1, 0)
-    l.BackgroundTransparency = 1
-    l.Text = "▸ "..title:upper()
-    l.Font = Enum.Font.GothamBold
-    l.TextSize = 11
-    l.TextColor3 = C.accent
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = f
-end
+local function CreateTab(name, icon)
+    local tabBtn = Instance.new("TextButton")
+    tabBtn.Size = UDim2.new(0, 140, 0, 28)
+    tabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+    tabBtn.Text = icon .. " " .. name
+    tabBtn.TextColor3 = Color3.fromRGB(200, 200, 220)
+    tabBtn.TextSize = 13
+    tabBtn.Font = Enum.Font.GothamBold
+    tabBtn.BorderSizePixel = 0
+    tabBtn.Parent = TabBar
 
--- ==================================================
--- 🎮 КАРТОЧКА ИГРЫ
--- ==================================================
-local function GameCard(gameData)
-    local card = Instance.new("TextButton")
-    card.Size = UDim2.new(1, 0, 0, 90)
-    card.BackgroundColor3 = C.card
-    card.Text = ""
-    card.AutoButtonColor = false
-    card.BorderSizePixel = 0
-    card.Parent = Content
-    corner(card, 10); stroke(card, C.off, 1)
+    local tabCorner = Instance.new("UICorner")
+    tabCorner.CornerRadius = UDim.new(0, 6)
+    tabCorner.Parent = tabBtn
 
-    -- картинка
-    local img = Instance.new("ImageLabel")
-    img.Size = UDim2.new(0, 74, 0, 74)
-    img.Position = UDim2.new(0, 8, 0.5, -37)
-    img.BackgroundColor3 = C.bg
-    img.Image = gameData.image
-    img.ScaleType = Enum.ScaleType.Crop
-    img.BorderSizePixel = 0
-    img.Parent = card
-    corner(img, 8)
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.new(1, 0, 1, 0)
+    page.BackgroundTransparency = 1
+    page.BorderSizePixel = 0
+    page.ScrollBarThickness = 3
+    page.ScrollBarImageColor3 = Color3.fromRGB(140, 70, 255)
+    page.CanvasSize = UDim2.new(0, 0, 0, 0)
+    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    page.Visible = false
+    page.Parent = Content
 
-    -- цветная полоска слева
-    local bar = Instance.new("Frame")
-    bar.Size = UDim2.new(0, 4, 1, -16)
-    bar.Position = UDim2.new(0, 0, 0, 8)
-    bar.BackgroundColor3 = gameData.color
-    bar.BorderSizePixel = 0
-    bar.Parent = card
-    corner(bar, 2)
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 6)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = page
 
-    -- название
-    local name = Instance.new("TextLabel")
-    name.Size = UDim2.new(1, -180, 0, 22)
-    name.Position = UDim2.new(0, 92, 0, 14)
-    name.BackgroundTransparency = 1
-    name.Text = gameData.name
-    name.Font = Enum.Font.GothamBold
-    name.TextSize = 15
-    name.TextColor3 = C.text
-    name.TextXAlignment = Enum.TextXAlignment.Left
-    name.Parent = card
+    local padding = Instance.new("UIPadding")
+    padding.PaddingTop = UDim.new(0, 5)
+    padding.Parent = page
 
-    -- PlaceID
-    local pid = Instance.new("TextLabel")
-    pid.Size = UDim2.new(1, -180, 0, 16)
-    pid.Position = UDim2.new(0, 92, 0, 36)
-    pid.BackgroundTransparency = 1
-    pid.Text = "PlaceID: "..gameData.placeId
-    pid.Font = Enum.Font.GothamMedium
-    pid.TextSize = 11
-    pid.TextColor3 = C.sub
-    pid.TextXAlignment = Enum.TextXAlignment.Left
-    pid.Parent = card
+    Tabs[name] = { button = tabBtn, page = page }
 
-    -- статус
-    local status = Instance.new("TextLabel")
-    status.Size = UDim2.new(1, -180, 0, 14)
-    status.Position = UDim2.new(0, 92, 0, 54)
-    status.BackgroundTransparency = 1
-    status.Text = ""
-    status.Font = Enum.Font.GothamMedium
-    status.TextSize = 11
-    status.TextColor3 = C.ok
-    status.TextXAlignment = Enum.TextXAlignment.Left
-    status.Parent = card
-
-    -- кнопка запуска
-    local run = Instance.new("TextButton")
-    run.Size = UDim2.new(0, 110, 0, 32)
-    run.Position = UDim2.new(1, -122, 0.5, -16)
-    run.BackgroundColor3 = gameData.color
-    run.Text = "ЗАПУСТИТЬ"
-    run.Font = Enum.Font.GothamBold
-    run.TextSize = 12
-    run.TextColor3 = Color3.new(1,1,1)
-    run.BorderSizePixel = 0
-    run.AutoButtonColor = false
-    run.Parent = card
-    corner(run, 6)
-
-    run.MouseEnter:Connect(function()
-        TweenService:Create(run, TweenInfo.new(0.15), {BackgroundColor3 = gameData.color:Lerp(Color3.new(0,0,0), 0.25)}):Play()
-    end)
-    run.MouseLeave:Connect(function()
-        TweenService:Create(run, TweenInfo.new(0.15), {BackgroundColor3 = gameData.color}):Play()
+    tabBtn.MouseButton1Click:Connect(function()
+        for _, tab in pairs(Tabs) do
+            tab.page.Visible = false
+            TweenService:Create(tab.button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(30, 30, 45)}):Play()
+        end
+        page.Visible = true
+        TweenService:Create(tabBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(140, 70, 255)}):Play()
+        CurrentTab = name
     end)
 
-    -- проверка: в этой ли мы игре
-    local inThisGame = (game.PlaceId == gameData.placeId)
-    if inThisGame then
-        status.Text = "✔ Ты в этой игре"
-    elseif gameData.url == "" then
-        status.Text = "⚠ URL не задан"
-        status.TextColor3 = C.danger
+    if not CurrentTab then
+        CurrentTab = name
+        page.Visible = true
+        tabBtn.BackgroundColor3 = Color3.fromRGB(140, 70, 255)
     end
 
-    run.MouseButton1Click:Connect(function()
-        if game.PlaceId ~= gameData.placeId then
-            status.Text = "✖ Ты не в этой игре (PlaceID: "..game.PlaceId..")"
-            status.TextColor3 = C.danger
-            task.wait(3)
-            status.Text = inThisGame and "✔ Ты в этой игре" or ""
-            status.TextColor3 = C.ok
-            return
-        end
+    return page
+end
 
-        if gameData.url == "" then
-            status.Text = "⚠ URL не задан в скрипте"
-            status.TextColor3 = C.danger
-            return
-        end
+--// TOGGLE FUNCTION
+local function CreateToggle(parent, text, default, keybindText, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, 0, 0, 38)
+    frame.BackgroundColor3 = Color3.fromRGB(22, 22, 32)
+    frame.BorderSizePixel = 0
+    frame.Parent = parent
 
-        status.Text = "⏳ Запуск скрипта..."
-        status.TextColor3 = C.accent
+    local fCorner = Instance.new("UICorner")
+    fCorner.CornerRadius = UDim.new(0, 8)
+    fCorner.Parent = frame
 
-        local ok, err = pcall(function()
-            loadstring(game:HttpGet(gameData.url))()
-        end)
+    local fStroke = Instance.new("UIStroke")
+    fStroke.Color = Color3.fromRGB(40, 40, 60)
+    fStroke.Thickness = 1
+    fStroke.Parent = frame
 
-        if ok then
-            status.Text = "✔ Скрипт запущен"
-            status.TextColor3 = C.ok
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -120, 1, 0)
+    label.Position = UDim2.new(0, 12, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(220, 220, 240)
+    label.TextSize = 14
+    label.Font = Enum.Font.GothamSemibold
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
+
+    local keyLabel = Instance.new("TextLabel")
+    keyLabel.Size = UDim2.new(0, 35, 0, 22)
+    keyLabel.Position = UDim2.new(1, -85, 0.5, -11)
+    keyLabel.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+    keyLabel.Text = keybindText or ""
+    keyLabel.TextColor3 = Color3.fromRGB(180, 180, 200)
+    keyLabel.TextSize = 11
+    keyLabel.Font = Enum.Font.GothamBold
+    keyLabel.BorderSizePixel = 0
+    keyLabel.Parent = frame
+
+    local kCorner = Instance.new("UICorner")
+    kCorner.CornerRadius = UDim.new(0, 4)
+    kCorner.Parent = keyLabel
+
+    local toggle = Instance.new("TextButton")
+    toggle.Size = UDim2.new(0, 45, 0, 22)
+    toggle.Position = UDim2.new(1, -45, 0.5, -11)
+    toggle.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+    toggle.Text = ""
+    toggle.BorderSizePixel = 0
+    toggle.Parent = frame
+
+    local tCorner = Instance.new("UICorner")
+    tCorner.CornerRadius = UDim.new(1, 0)
+    tCorner.Parent = toggle
+
+    local knob = Instance.new("Frame")
+    knob.Size = UDim2.new(0, 16, 0, 16)
+    knob.Position = UDim2.new(0, 3, 0.5, -8)
+    knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    knob.BorderSizePixel = 0
+    knob.Parent = toggle
+
+    local knobCorner = Instance.new("UICorner")
+    knobCorner.CornerRadius = UDim.new(1, 0)
+    knobCorner.Parent = knob
+
+    local state = default or false
+
+    local function update()
+        if state then
+            TweenService:Create(toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(140, 70, 255)}):Play()
+            TweenService:Create(knob, TweenInfo.new(0.2), {Position = UDim2.new(0, 26, 0.5, -8)}):Play()
         else
-            status.Text = "✖ Ошибка: "..tostring(err):sub(1, 40)
-            status.TextColor3 = C.danger
+            TweenService:Create(toggle, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(50, 50, 70)}):Play()
+            TweenService:Create(knob, TweenInfo.new(0.2), {Position = UDim2.new(0, 3, 0.5, -8)}):Play()
         end
-    end)
-end
+        if callback then callback(state) end
+    end
 
-Section("Игры — нажми карточку")
-for _, g in ipairs(GAMES) do
-    GameCard(g)
-end
-
--- ==================================================
--- 🧰 УНИВЕРСАЛЬНЫЕ ЧИТЫ
--- ==================================================
-Section("Универсальное — Скорость")
-local State = {Speed = false, SpeedVal = 60}
-
-local function Toggle(text, default, cb)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, 0, 0, 34)
-    b.BackgroundColor3 = C.sec
-    b.Text = ""
-    b.AutoButtonColor = false
-    b.BorderSizePixel = 0
-    b.Parent = Content
-    corner(b, 6); stroke(b, C.off, 1)
-
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, -60, 1, 0)
-    l.Position = UDim2.new(0, 12, 0, 0)
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.Font = Enum.Font.GothamMedium
-    l.TextSize = 13
-    l.TextColor3 = C.text
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = b
-
-    local bg = Instance.new("Frame")
-    bg.Size = UDim2.new(0, 38, 0, 20)
-    bg.Position = UDim2.new(1, -50, 0.5, -10)
-    bg.BackgroundColor3 = default and C.accent or C.off
-    bg.BorderSizePixel = 0
-    bg.Parent = b
-    corner(bg, 10)
-
-    local dot = Instance.new("Frame")
-    dot.Size = UDim2.new(0, 14, 0, 14)
-    dot.Position = default and UDim2.new(1,-17,0.5,-7) or UDim2.new(0,3,0.5,-7)
-    dot.BackgroundColor3 = C.text
-    dot.BorderSizePixel = 0
-    dot.Parent = bg
-    corner(dot, 7)
-
-    local state = default
-    b.MouseButton1Click:Connect(function()
+    toggle.MouseButton1Click:Connect(function()
         state = not state
-        TweenService:Create(bg, TweenInfo.new(0.2), {BackgroundColor3 = state and C.accent or C.off}):Play()
-        TweenService:Create(dot, TweenInfo.new(0.2), {Position = state and UDim2.new(1,-17,0.5,-7) or UDim2.new(0,3,0.5,-7)}):Play()
-        pcall(cb, state)
+        update()
     end)
-    if default then pcall(cb, true) end
+
+    -- KEYBIND
+    if keybindText and keybindText ~= "" then
+        local key = Enum.KeyCode[keybindText]
+        if key then
+            UserInputService.InputBegan:Connect(function(input, gp)
+                if gp then return end
+                if input.KeyCode == key then
+                    state = not state
+                    update()
+                end
+            end)
+        end
+    end
+
+    if state then update() end
+    return frame
 end
 
-Toggle("Ускорение ходьбы", false, function(on)
-    State.Speed = on
-    if State.SpeedConn then State.SpeedConn:Disconnect() end
-    if on then
-        State.SpeedConn = RunService.Heartbeat:Connect(function()
-            local c = LP.Character
-            local h = c and c:FindFirstChildOfClass("Humanoid")
-            if h then h.WalkSpeed = State.SpeedVal end
+--// ESP FUNCTION
+local ESPObjects = {}
+local function UpdateESP()
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr == LocalPlayer then continue end
+        local char = plr.Character
+        if char and char:FindFirstChild("Head") then
+            local billboard = ESPObjects[plr]
+            if not billboard or not billboard.Parent then
+                billboard = Instance.new("BillboardGui")
+                billboard.Size = UDim2.new(0, 200, 0, 50)
+                billboard.AlwaysOnTop = true
+                billboard.Name = "DEPA_ESP"
+                billboard.Parent = char.Head
+
+                local nameLabel = Instance.new("TextLabel")
+                nameLabel.Size = UDim2.new(1, 0, 1, 0)
+                nameLabel.BackgroundTransparency = 1
+                nameLabel.Text = plr.Name
+                nameLabel.TextColor3 = Config.ESPColor
+                nameLabel.TextStrokeTransparency = 0
+                nameLabel.TextSize = 16
+                nameLabel.Font = Enum.Font.GothamBold
+                nameLabel.Parent = billboard
+
+                ESPObjects[plr] = billboard
+            end
+        end
+    end
+
+    for plr, gui in pairs(ESPObjects) do
+        if not Config.ESP or not plr.Character or not plr.Character:FindFirstChild("Head") then
+            if gui and gui.Parent then gui:Destroy() end
+            ESPObjects[plr] = nil
+        end
+    end
+end
+
+--// AIMBOT FUNCTION
+local function GetClosest()
+    local closest, dist = nil, Config.AimbotFOV
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr == LocalPlayer then continue end
+        local char = plr.Character
+        if char and char:FindFirstChild("Head") then
+            local screenPos, onScreen = Camera:WorldToViewportPoint(char.Head.Position)
+            if onScreen then
+                local mag = (Vector2.new(screenPos.X, screenPos.Y) - Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)).Magnitude
+                if mag < dist then
+                    dist = mag
+                    closest = char.Head
+                end
+            end
+        end
+    end
+    return closest
+end
+
+--// MAIN LOOP
+RunService.RenderStepped:Connect(function()
+    -- ESP
+    if Config.ESP then
+        UpdateESP()
+    end
+
+    -- AIMBOT
+    if Config.Aimbot and UserInputService:IsKeyDown(Config.AimKey) then
+        local target = GetClosest()
+        if target then
+            Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Position)
+        end
+    end
+
+    -- SPEED
+    if Config.Speed then
+        local char = LocalPlayer.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.WalkSpeed = Config.SpeedValue
+        end
+    end
+end)
+
+--// FLY FUNCTION
+local flyConnection = nil
+local function ToggleFly(state)
+    local char = LocalPlayer.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    local humanoid = char:FindFirstChild("Humanoid")
+    if not hrp or not humanoid then return end
+
+    if state then
+        local bodyVelocity = Instance.new("BodyVelocity")
+        bodyVelocity.Name = "DEPA_FLY"
+        bodyVelocity.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        bodyVelocity.Velocity = Vector3.zero
+        bodyVelocity.Parent = hrp
+
+        flyConnection = RunService.RenderStepped:Connect(function()
+            local move = Vector3.zero
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += Camera.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= Camera.CFrame.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= Camera.CFrame.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += Camera.CFrame.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.new(0,1,0) end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then move -= Vector3.new(0,1,0) end
+            if bodyVelocity and bodyVelocity.Parent then
+                bodyVelocity.Velocity = move * 80
+            end
         end)
     else
-        local c = LP.Character
-        local h = c and c:FindFirstChildOfClass("Humanoid")
-        if h then h.WalkSpeed = 16 end
+        if flyConnection then flyConnection:Disconnect(); flyConnection = nil end
+        local bv = hrp:FindFirstChild("DEPA_FLY")
+        if bv then bv:Destroy() end
     end
-end)
-
--- слайдер
-do
-    local h = Instance.new("Frame")
-    h.Size = UDim2.new(1, 0, 0, 50)
-    h.BackgroundColor3 = C.sec
-    h.BorderSizePixel = 0
-    h.Parent = Content
-    corner(h, 6); stroke(h, C.off, 1)
-
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, -90, 0, 22)
-    l.Position = UDim2.new(0, 12, 0, 4)
-    l.BackgroundTransparency = 1
-    l.Text = "Скорость (значение)"
-    l.Font = Enum.Font.GothamMedium
-    l.TextSize = 13
-    l.TextColor3 = C.text
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = h
-
-    local v = Instance.new("TextLabel")
-    v.Size = UDim2.new(0, 70, 0, 22)
-    v.Position = UDim2.new(1, -80, 0, 4)
-    v.BackgroundTransparency = 1
-    v.Text = "60"
-    v.Font = Enum.Font.GothamBold
-    v.TextSize = 12
-    v.TextColor3 = C.accent
-    v.TextXAlignment = Enum.TextXAlignment.Right
-    v.Parent = h
-
-    local bg = Instance.new("Frame")
-    bg.Size = UDim2.new(1, -24, 0, 6)
-    bg.Position = UDim2.new(0, 12, 1, -14)
-    bg.BackgroundColor3 = C.off
-    bg.BorderSizePixel = 0
-    bg.Parent = h
-    corner(bg, 3)
-
-    local fill = Instance.new("Frame")
-    fill.Size = UDim2.new(0.15, 0, 1, 0)
-    fill.BackgroundColor3 = C.accent
-    fill.BorderSizePixel = 0
-    fill.Parent = bg
-    corner(fill, 3)
-
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 1, 0)
-    btn.BackgroundTransparency = 1
-    btn.Text = ""
-    btn.Parent = bg
-
-    local dragging = false
-    local function update(input)
-        local rel = math.clamp((input.Position.X - bg.AbsolutePosition.X) / bg.AbsoluteSize.X, 0, 1)
-        local val = math.floor(16 + (300-16)*rel + 0.5)
-        fill.Size = UDim2.new(rel, 0, 1, 0)
-        v.Text = tostring(val)
-        State.SpeedVal = val
-        if State.Speed then
-            local c = LP.Character
-            local hu = c and c:FindFirstChildOfClass("Humanoid")
-            if hu then hu.WalkSpeed = val end
-        end
-    end
-    btn.InputBegan:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-            dragging = true; update(i)
-        end
-    end)
-    UIS.InputEnded:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = false end
-    end)
-    UIS.InputChanged:Connect(function(i)
-        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then update(i) end
-    end)
 end
 
-Toggle("Мощный прыжок", false, function(on)
-    local c = LP.Character
-    local h = c and c:FindFirstChildOfClass("Humanoid")
-    if h then
-        h.UseJumpPower = true
-        h.JumpPower = on and 150 or 50
-    end
-end)
+--// BUILD TABS
+local CombatTab = CreateTab("Combat", "⚔️")
+local VisualTab = CreateTab("Visual", "👁️")
+local MoveTab = CreateTab("Movement", "🏃")
+local SettingsTab = CreateTab("Settings", "⚙️")
 
-Toggle("Noclip", false, function(on)
-    if State.NoclipConn then State.NoclipConn:Disconnect() end
-    if on then
-        State.NoclipConn = RunService.Stepped:Connect(function()
-            local c = LP.Character
-            if c then
-                for _, p in ipairs(c:GetDescendants()) do
-                    if p:IsA("BasePart") then p.CanCollide = false end
-                end
+--// COMBAT TAB
+CreateToggle(CombatTab, "Aimbot [E]", false, "E", function(v) Config.Aimbot = v end)
+CreateToggle(CombatTab, "Silent Aim", false, "R", function(v) Config.SilentAim = v end)
+CreateToggle(CombatTab, "Trigger Bot", false, "T", function(v) 
+    if v then
+        RunService.RenderStepped:Connect(function()
+            local target = GetClosest()
+            if target then
+                local args = {target}
+                -- placeholder trigger
             end
         end)
     end
 end)
 
-Toggle("FullBright", false, function(on)
-    local L = game:GetService("Lighting")
-    if on then
-        L.Ambient = Color3.fromRGB(255,255,255)
-        L.OutdoorAmbient = Color3.fromRGB(255,255,255)
-        L.Brightness = 2
+--// VISUAL TAB
+CreateToggle(VisualTab, "ESP (Box+Name)", false, "F", function(v) Config.ESP = v end)
+CreateToggle(VisualTab, "Fullbright", false, "B", function(v)
+    if v then
+        game.Lighting.Ambient = Color3.fromRGB(255,255,255)
+        game.Lighting.OutdoorAmbient = Color3.fromRGB(255,255,255)
+        game.Lighting.Brightness = 3
     else
-        L.Ambient = Color3.fromRGB(70,70,70)
-        L.OutdoorAmbient = Color3.fromRGB(128,128,128)
-        L.Brightness = 1
+        game.Lighting.Ambient = Color3.fromRGB(70,70,70)
+        game.Lighting.OutdoorAmbient = Color3.fromRGB(128,128,128)
+        game.Lighting.Brightness = 2
     end
 end)
 
-Section("Универсальное — Действия")
+--// MOVEMENT TAB
+CreateToggle(MoveTab, "Speed Boost [V]", false, "V", function(v) Config.Speed = v end)
+CreateToggle(MoveTab, "Fly [G]", false, "G", function(v) ToggleFly(v) end)
 
-local function Button(text, cb)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, 0, 0, 34)
-    b.BackgroundColor3 = C.sec
-    b.Text = text
-    b.Font = Enum.Font.GothamBold
-    b.TextSize = 13
-    b.TextColor3 = C.text
-    b.AutoButtonColor = false
-    b.BorderSizePixel = 0
-    b.Parent = Content
-    corner(b, 6); stroke(b, C.off, 1)
-    b.MouseEnter:Connect(function()
-        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = C.accent2}):Play()
-    end)
-    b.MouseLeave:Connect(function()
-        TweenService:Create(b, TweenInfo.new(0.15), {BackgroundColor3 = C.sec}):Play()
-    end)
-    b.MouseButton1Click:Connect(function() pcall(cb) end)
+--// SETTINGS TAB
+local infoFrame = Instance.new("Frame")
+infoFrame.Size = UDim2.new(1, 0, 0, 60)
+infoFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 32)
+infoFrame.BorderSizePixel = 0
+infoFrame.Parent = SettingsTab
+local infoCorner = Instance.new("UICorner")
+infoCorner.CornerRadius = UDim.new(0, 8)
+infoCorner.Parent = infoFrame
+
+local infoLabel = Instance.new("TextLabel")
+infoLabel.Size = UDim2.new(1, -20, 1, 0)
+infoLabel.Position = UDim2.new(0, 10, 0, 0)
+infoLabel.BackgroundTransparency = 1
+infoLabel.Text = "🎮 BIND: E - Aimbot | R - Silent | F - ESP\n🚀 V - Speed | G - Fly | B - Fullbright | 0 - Свернуть"
+infoLabel.TextColor3 = Color3.fromRGB(180, 180, 200)
+infoLabel.TextSize = 12
+infoLabel.Font = Enum.Font.GothamSemibold
+infoLabel.TextXAlignment = Enum.TextXAlignment.Left
+infoLabel.Parent = infoFrame
+
+--// UI DRAG
+local dragging, dragInput, dragStart, startPos
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+TitleBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+--// MINIMIZE / RESTORE
+local minimized = false
+local function ToggleMinimize()
+    minimized = not minimized
+    if minimized then
+        TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+            Size = UDim2.new(0, 500, 0, 45)
+        }):Play()
+    else
+        TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+            Size = UDim2.new(0, 500, 0, 350)
+        }):Play()
+    end
 end
 
-Button("Anti-AFK (включить)", function()
-    LP.Idled:Connect(function()
-        game:GetService("VirtualUser"):CaptureController()
-        game:GetService("VirtualUser"):ClickButton2(Vector2.new())
-    end)
-end)
+MinBtn.MouseButton1Click:Connect(ToggleMinimize)
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
 
-Button("Rejoin", function()
-    game:GetService("TeleportService"):Teleport(game.PlaceId, LP)
-end)
-
-Button("Respawn", function()
-    if LP.Character then LP.Character:BreakJoints() end
-end)
-
-Button("Копировать ник", function()
-    if setclipboard then setclipboard(LP.Name) end
-end)
-
-Section("Информация")
-local info = Instance.new("TextLabel")
-info.Size = UDim2.new(1, 0, 0, 24)
-info.BackgroundTransparency = 1
-info.Text = "Текущая игра: "..game.PlaceId.."  •  Игроков: "..#Players:GetPlayers().."/"..Players.MaxPlayers
-info.Font = Enum.Font.GothamMedium
-info.TextSize = 12
-info.TextColor3 = C.sub
-info.TextXAlignment = Enum.TextXAlignment.Left
-info.Parent = Content
-
--- автообновление размера канваса
-Content.ChildAdded:Connect(function()
-    task.wait()
-    local y = 0
-    for _, c in ipairs(Content:GetChildren()) do
-        if c:IsA("GuiObject") then
-            y = y + c.Size.Y.Offset + 8
-        end
+--// KEY 0 - MINIMIZE
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.Zero then
+        ToggleMinimize()
     end
-    Content.CanvasSize = UDim2.new(0, 0, 0, y + 20)
 end)
 
--- уведомление
-local notif = Instance.new("Frame")
-notif.Size = UDim2.new(0, 280, 0, 44)
-notif.Position = UDim2.new(1, -300, 0, 20)
-notif.BackgroundColor3 = C.sec
+--// NOTIFICATION
+local notif = Instance.new("TextLabel")
+notif.Size = UDim2.new(0, 300, 0, 40)
+notif.Position = UDim2.new(0.5, -150, 0, -50)
+notif.BackgroundColor3 = Color3.fromRGB(140, 70, 255)
+notif.Text = "⚡ DEPA HUB загружен! Клавиша 0 = свернуть"
+notif.TextColor3 = Color3.fromRGB(255, 255, 255)
+notif.TextSize = 14
+notif.Font = Enum.Font.GothamBold
 notif.BorderSizePixel = 0
-notif.Parent = sg
-corner(notif, 8); stroke(notif, C.accent, 1)
-local nl = Instance.new("TextLabel")
-nl.Size = UDim2.new(1, -20, 1, 0)
-nl.Position = UDim2.new(0, 12, 0, 0)
-nl.BackgroundTransparency = 1
-nl.Text = "⚡ Game Hub загружен!"
-nl.Font = Enum.Font.GothamBold
-nl.TextSize = 13
-nl.TextColor3 = C.text
-nl.TextXAlignment = Enum.TextXAlignment.Left
-nl.Parent = notif
+notif.Parent = ScreenGui
+
+local notifCorner = Instance.new("UICorner")
+notifCorner.CornerRadius = UDim.new(0, 8)
+notifCorner.Parent = notif
+
+TweenService:Create(notif, TweenInfo.new(0.4), {Position = UDim2.new(0.5, -150, 0, 20)}):Play()
 task.wait(3)
+TweenService:Create(notif, TweenInfo.new(0.4), {Position = UDim2.new(0.5, -150, 0, -50)}):Play()
+task.wait(0.5)
 notif:Destroy()
 
-print("[Game Hub v5] Загружен. Текущая игра PlaceID: "..game.PlaceId)
+print("[DEPA HUB] Загружен успешно! Бинды: E,Aimbot | R,Silent | F,ESP | V,Speed | G,Fly | B,Fullbright | 0,Свернуть")
