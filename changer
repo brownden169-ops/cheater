@@ -1,46 +1,79 @@
 --[[
-    ╔══════════════════════════════════════════╗
-    ║  DEPA HUB | HOOPZ SKIN CHANGER v1.0      ║
-    ║  Только эффекты: StarBomb / DragonPortal ║
-    ╚══════════════════════════════════════════╝
+    ╔════════════════════════════════════════════════╗
+    ║  DEPA SKIN CHANGER v3.0 — XENO EDITION         ║
+    ║  ✅ PlayerGui only  ✅ Без объектов в Workspace ║
+    ║  ✅ Триггер при попадании в кольцо             ║
+    ╚════════════════════════════════════════════════╝
 ]]
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
-local CoreGui = game:GetService("CoreGui")
 
 local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
 
--- Безопасный родитель GUI
-local guiParent
-pcall(function()
-    local test = Instance.new("ScreenGui")
-    test.Parent = CoreGui
-    test:Destroy()
-    guiParent = CoreGui
-end)
-if not guiParent then
-    guiParent = LocalPlayer:WaitForChild("PlayerGui")
-end
+-- Очистка старых версий
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+if PlayerGui:FindFirstChild("DEPA_SKIN") then PlayerGui.DEPA_SKIN:Destroy() end
 
-if CoreGui:FindFirstChild("DEPA_SKINS") then CoreGui.DEPA_SKINS:Destroy() end
-if LocalPlayer.PlayerGui:FindFirstChild("DEPA_SKINS") then LocalPlayer.PlayerGui.DEPA_SKINS:Destroy() end
+-- ═══════════ ЭФФЕКТЫ ═══════════
+local EFFECTS = {
+    None = {
+        name = "❌ Выключено",
+        color = Color3.fromRGB(120, 120, 120),
+    },
+    StarBomb = {
+        name = "⭐ StarBomb",
+        color = Color3.fromRGB(255, 210, 50),
+        color2 = Color3.fromRGB(255, 120, 0),
+        particleCount = 40,
+        burstSpeed = 800,
+        glowColor = Color3.fromRGB(255, 210, 80),
+    },
+    DragonPortal = {
+        name = "🐉 DragonPortal",
+        color = Color3.fromRGB(180, 70, 255),
+        color2 = Color3.fromRGB(60, 0, 150),
+        particleCount = 55,
+        burstSpeed = 700,
+        glowColor = Color3.fromRGB(160, 80, 255),
+    },
+}
 
--- ================= GUI =================
+local currentEffect = "None"
+local Config = {
+    auraEnabled = true,
+}
+
+-- ═══════════ GUI (только PlayerGui) ═══════════
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "DEPA_SKINS"
+ScreenGui.Name = "DEPA_SKIN"
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.ResetOnSpawn = false
-ScreenGui.Parent = guiParent
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.DisplayOrder = 999
+ScreenGui.Parent = PlayerGui
 
+-- ═══════════ ОВЕРЛЕЙ ДЛЯ ЭФФЕКТОВ ═══════════
+local Overlay = Instance.new("Frame")
+Overlay.Name = "EffectOverlay"
+Overlay.Size = UDim2.new(1, 0, 1, 0)
+Overlay.BackgroundTransparency = 1
+Overlay.Parent = ScreenGui
+Overlay.ZIndex = 1
+
+-- ═══════════ ОСНОВНОЕ МЕНЮ ═══════════
 local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 380, 0, 300)
-Main.Position = UDim2.new(0.5, -190, 0.5, -150)
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 380, 0, 320)
+Main.Position = UDim2.new(0.5, -190, 0.5, -160)
 Main.BackgroundColor3 = Color3.fromRGB(20, 15, 10)
 Main.BorderSizePixel = 0
 Main.Parent = ScreenGui
+Main.ZIndex = 10
 Main.ClipsDescendants = true
 Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
 
@@ -73,9 +106,9 @@ local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Size = UDim2.new(1, -80, 1, 0)
 TitleLabel.Position = UDim2.new(0, 15, 0, 0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "✨ DEPA SKIN CHANGER ✨"
+TitleLabel.Text = "✨ DEPA SKIN | XENO ✨"
 TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-TitleLabel.TextSize = 17
+TitleLabel.TextSize = 16
 TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.Parent = Title
@@ -105,183 +138,161 @@ layout.Padding = UDim.new(0, 8)
 local lbl = Instance.new("TextLabel")
 lbl.Size = UDim2.new(1, 0, 0, 22)
 lbl.BackgroundTransparency = 1
-lbl.Text = "Выбери эффект:"
+lbl.Text = "Эффект при попадании в кольцо:"
 lbl.TextColor3 = Color3.fromRGB(220, 200, 180)
-lbl.TextSize = 14
+lbl.TextSize = 13
 lbl.Font = Enum.Font.GothamBold
 lbl.TextXAlignment = Enum.TextXAlignment.Left
 lbl.Parent = Content
 
--- ================= ЭФФЕКТЫ =================
-local effectObjects = {}
-local currentEffect = "None"
+-- ═══════════ OVERLAY PARTICLES ═══════════
+local overlayParticles = {}
 
-local function ClearEffect()
-    for _, obj in pairs(effectObjects) do
-        if obj and obj.Parent then obj:Destroy() end
+local function spawnParticle(cfg, origin, isBurst)
+    local size = isBurst and math.random(20, 40) or math.random(8, 16)
+    local dot = Instance.new("Frame")
+    dot.Size = UDim2.new(0, size, 0, size)
+    dot.Position = UDim2.new(0, origin.X - size/2, 0, origin.Y - size/2)
+    dot.BackgroundColor3 = cfg.color
+    dot.BorderSizePixel = 0
+    dot.BackgroundTransparency = 0
+    dot.ZIndex = 5
+    dot.Parent = Overlay
+    Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+
+    local angle = math.random() * math.pi * 2
+    local speed = isBurst and cfg.burstSpeed or math.random(80, 180)
+    local dx = math.cos(angle) * speed
+    local dy = math.sin(angle) * speed
+    local life = isBurst and 1.2 or 0.9
+
+    local tween = TweenService:Create(dot, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Position = dot.Position + UDim2.new(0, dx, 0, dy),
+        BackgroundTransparency = 1,
+        Size = UDim2.new(0, 0, 0, 0),
+    })
+    tween:Play()
+    tween.Completed:Connect(function()
+        if dot and dot.Parent then dot:Destroy() end
+    end)
+    table.insert(overlayParticles, dot)
+end
+
+local function clearParticles()
+    for _, p in pairs(overlayParticles) do
+        if p and p.Parent then p:Destroy() end
     end
-    effectObjects = {}
+    overlayParticles = {}
 end
 
-local EFFECTS = {
-    None = { name = "❌ None", color = Color3.fromRGB(120, 120, 120) },
-    StarBomb = { name = "⭐ StarBomb", color = Color3.fromRGB(255, 210, 50) },
-    DragonPortal = { name = "🐉 DragonPortal", color = Color3.fromRGB(180, 70, 255) },
-    IceAura = { name = "❄️ Ice Aura", color = Color3.fromRGB(100, 220, 255) },
-    FireTrail = { name = "🔥 Fire Trail", color = Color3.fromRGB(255, 100, 20) },
-    NeonPulse = { name = "💜 Neon Pulse", color = Color3.fromRGB(255, 50, 200) },
-}
-
-local function MakeParticle(parent, texture, colorSeq, sizeSeq, rate, speed, spread, lifetime, lightEmission)
-    local e = Instance.new("ParticleEmitter")
-    e.Texture = texture
-    e.Rate = rate
-    e.Lifetime = NumberRange.new(lifetime[1], lifetime[2])
-    e.Speed = NumberRange.new(speed[1], speed[2])
-    e.SpreadAngle = Vector2.new(spread, spread)
-    e.Color = colorSeq
-    e.Size = sizeSeq
-    e.LightEmission = lightEmission or 1
-    e.Rotation = NumberRange.new(0, 360)
-    e.RotSpeed = NumberRange.new(-90, 90)
-    e.Parent = parent
-    return e
+-- ═══════════ BURST ПРИ ПОПАДАНИИ ═══════════
+local function FireBurst(cfg)
+    local vp = Camera.ViewportSize
+    local cx, cy = vp.X / 2, vp.Y / 2
+    for i = 1, cfg.particleCount do
+        spawnParticle(cfg, Vector2.new(cx, cy), true)
+    end
+    -- Белая вспышка
+    local flash = Instance.new("Frame")
+    flash.Size = UDim2.new(1, 0, 1, 0)
+    flash.BackgroundColor3 = cfg.glowColor
+    flash.BackgroundTransparency = 0.3
+    flash.BorderSizePixel = 0
+    flash.ZIndex = 4
+    flash.Parent = Overlay
+    TweenService:Create(flash, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+    task.delay(0.55, function() if flash and flash.Parent then flash:Destroy() end end)
 end
 
-local function ApplyEffect(name)
-    ClearEffect()
-    currentEffect = name
+-- ═══════════ AURA (постоянная вокруг экрана) ═══════════
+local auraAcc = 0
+RunService.RenderStepped:Connect(function(dt)
+    if not Config.auraEnabled or currentEffect == "None" then return end
+    local cfg = EFFECTS[currentEffect]
+    if not cfg then return end
+    auraAcc += dt
+    local rate = currentEffect == "StarBomb" and 0.08 or 0.06
+    if auraAcc >= rate then
+        auraAcc = 0
+        local vp = Camera.ViewportSize
+        -- Спавн по краям экрана
+        local edge = math.random(1, 4)
+        local origin
+        if edge == 1 then origin = Vector2.new(math.random(0, vp.X), -20)
+        elseif edge == 2 then origin = Vector2.new(math.random(0, vp.X), vp.Y + 20)
+        elseif edge == 3 then origin = Vector2.new(-20, math.random(0, vp.Y))
+        else origin = Vector2.new(vp.X + 20, math.random(0, vp.Y))
+        end
+        spawnParticle(cfg, origin, false)
+    end
+end)
 
-    local char = LocalPlayer.Character
-    if not char then return end
-    local hrp = char:FindFirstChild("HumanoidRootPart")
-    if not hrp then return end
+-- ═══════════ ДЕТЕКТ ПОПАДАНИЯ В КОЛЬЦО ═══════════
+-- Пытаемся слушать изменения счёта через репликацию
+local lastScores = {}
 
-    if name == "StarBomb" then
-        -- Золотой звёздный взрыв
-        table.insert(effectObjects, MakeParticle(
-            hrp, "rbxassetid://243098098",
-            ColorSequence.new{
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 100)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 150, 0)),
-            },
-            NumberSequence.new{
-                NumberSequenceKeypoint.new(0, 0.5),
-                NumberSequenceKeypoint.new(1, 0),
-            },
-            40, {3, 8}, 360, {1, 1.6}
-        ))
-        local l = Instance.new("PointLight")
-        l.Color = Color3.fromRGB(255, 220, 100)
-        l.Range = 15; l.Brightness = 3
-        l.Parent = hrp
-        table.insert(effectObjects, l)
+local function tryWatchScores()
+    -- Слушаем появление leaderstats у игрока
+    local function onLeaderstats(plr)
+        local ls = plr:WaitForChild("leaderstats", 5)
+        if not ls then return end
+        for _, stat in pairs(ls:GetChildren()) do
+            if stat:IsA("IntValue") or stat:IsA("NumberValue") then
+                -- Запоминаем начальное значение
+                lastScores[stat] = stat.Value
+                stat.Changed:Connect(function(newVal)
+                    if newVal > (lastScores[stat] or 0) then
+                        -- Счёт вырос — возможно попадание
+                        if plr == LocalPlayer and currentEffect ~= "None" then
+                            FireBurst(EFFECTS[currentEffect])
+                        end
+                    end
+                    lastScores[stat] = newVal
+                end)
+            end
+        end
+        -- Слушаем новые статы
+        ls.ChildAdded:Connect(function(stat)
+            if stat:IsA("IntValue") or stat:IsA("NumberValue") then
+                lastScores[stat] = stat.Value
+                stat.Changed:Connect(function(newVal)
+                    if newVal > (lastScores[stat] or 0) then
+                        if plr == LocalPlayer and currentEffect ~= "None" then
+                            FireBurst(EFFECTS[currentEffect])
+                        end
+                    end
+                    lastScores[stat] = newVal
+                end)
+            end
+        end)
+    end
 
-        -- Второй слой: sparkle
-        table.insert(effectObjects, MakeParticle(
-            hrp, "rbxassetid://243098098",
-            ColorSequence.new(Color3.fromRGB(255, 255, 200)),
-            NumberSequence.new{
-                NumberSequenceKeypoint.new(0, 0.25),
-                NumberSequenceKeypoint.new(1, 0),
-            },
-            20, {5, 12}, 180, {0.5, 1}
-        ))
+    onLeaderstats(LocalPlayer)
+    Players.PlayerAdded:Connect(onLeaderstats)
+end
 
-    elseif name == "DragonPortal" then
-        -- Фиолетовый портал
-        table.insert(effectObjects, MakeParticle(
-            hrp, "rbxassetid://243660364",
-            ColorSequence.new{
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(180, 60, 255)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 0, 150)),
-            },
-            NumberSequence.new{
-                NumberSequenceKeypoint.new(0, 1),
-                NumberSequenceKeypoint.new(1, 0),
-            },
-            55, {1, 5}, 180, {0.8, 1.5}, 0.9
-        ))
-        local l = Instance.new("PointLight")
-        l.Color = Color3.fromRGB(160, 60, 255)
-        l.Range = 18; l.Brightness = 4
-        l.Parent = hrp
-        table.insert(effectObjects, l)
+pcall(tryWatchScores)
 
-        -- Искры
-        table.insert(effectObjects, MakeParticle(
-            hrp, "rbxassetid://243098098",
-            ColorSequence.new(Color3.fromRGB(255, 200, 255)),
-            NumberSequence.new{
-                NumberSequenceKeypoint.new(0, 0.3),
-                NumberSequenceKeypoint.new(1, 0),
-            },
-            15, {5, 10}, 360, {0.5, 1}
-        ))
-
-    elseif name == "IceAura" then
-        -- Ледяная аура
-        table.insert(effectObjects, MakeParticle(
-            hrp, "rbxassetid://243660364",
-            ColorSequence.new{
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 240, 255)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 150, 255)),
-            },
-            NumberSequence.new{
-                NumberSequenceKeypoint.new(0, 0.7),
-                NumberSequenceKeypoint.new(1, 0),
-            },
-            35, {1, 4}, 180, {1, 1.8}, 0.8
-        ))
-        local l = Instance.new("PointLight")
-        l.Color = Color3.fromRGB(120, 200, 255)
-        l.Range = 14; l.Brightness = 3
-        l.Parent = hrp
-        table.insert(effectObjects, l)
-
-    elseif name == "FireTrail" then
-        -- Огненный след
-        table.insert(effectObjects, MakeParticle(
-            hrp, "rbxassetid://243660364",
-            ColorSequence.new{
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 200, 50)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 20, 0)),
-            },
-            NumberSequence.new{
-                NumberSequenceKeypoint.new(0, 0.8),
-                NumberSequenceKeypoint.new(1, 0),
-            },
-            50, {2, 6}, 90, {0.6, 1.2}
-        ))
-        local l = Instance.new("PointLight")
-        l.Color = Color3.fromRGB(255, 120, 20)
-        l.Range = 16; l.Brightness = 3.5
-        l.Parent = hrp
-        table.insert(effectObjects, l)
-
-    elseif name == "NeonPulse" then
-        -- Неоновая пульсация
-        table.insert(effectObjects, MakeParticle(
-            hrp, "rbxassetid://243098098",
-            ColorSequence.new{
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 50, 200)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(100, 0, 200)),
-            },
-            NumberSequence.new{
-                NumberSequenceKeypoint.new(0, 0.6),
-                NumberSequenceKeypoint.new(1, 0),
-            },
-            45, {1, 4}, 360, {0.8, 1.5}
-        ))
-        local l = Instance.new("PointLight")
-        l.Color = Color3.fromRGB(255, 50, 200)
-        l.Range = 15; l.Brightness = 4
-        l.Parent = hrp
-        table.insert(effectObjects, l)
+-- Резервный триггер: слушаем все RemoteEvent'ы, содержащие "score"/"point"/"goal"
+local function tryWatchRemotes()
+    local RS = game:GetService("ReplicatedStorage")
+    for _, obj in pairs(RS:GetDescendants()) do
+        if obj:IsA("RemoteEvent") then
+            local n = obj.Name:lower()
+            if n:find("score") or n:find("point") or n:find("goal") or n:find("basket") then
+                obj.OnClientEvent:Connect(function(...)
+                    if currentEffect ~= "None" then
+                        FireBurst(EFFECTS[currentEffect])
+                    end
+                end)
+            end
+        end
     end
 end
 
--- ================= КНОПКИ ЭФФЕКТОВ =================
+pcall(tryWatchRemotes)
+
+-- ═══════════ КНОПКИ ЭФФЕКТОВ ═══════════
 local function CreateEffectButton(name, data)
     local b = Instance.new("TextButton")
     b.Size = UDim2.new(1, 0, 0, 36)
@@ -309,23 +320,26 @@ local function CreateEffectButton(name, data)
     end)
 
     b.MouseButton1Click:Connect(function()
-        ApplyEffect(name)
+        currentEffect = name
+        clearParticles()
         for _, child in pairs(Content:GetChildren()) do
             if child:IsA("TextButton") then
                 TweenService:Create(child, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(32, 22, 14)}):Play()
             end
         end
         TweenService:Create(b, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(255, 140, 0)}):Play()
+        -- Тестовый burst чтобы увидеть эффект
+        if name ~= "None" then
+            FireBurst(EFFECTS[name])
+        end
     end)
-
-    return b
 end
 
 for name, data in pairs(EFFECTS) do
     CreateEffectButton(name, data)
 end
 
--- ================= DRAG =================
+-- DRAG
 local dragging, dragStart, startPos
 Title.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -344,18 +358,9 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- ================= CLOSE =================
 CloseBtn.MouseButton1Click:Connect(function()
-    ClearEffect()
+    clearParticles()
     ScreenGui:Destroy()
 end)
 
--- ================= РЕСПАВН =================
-LocalPlayer.CharacterAdded:Connect(function()
-    task.wait(1.5)
-    if currentEffect ~= "None" then
-        ApplyEffect(currentEffect)
-    end
-end)
-
-print("[DEPA SKIN CHANGER] Загружен! Выбери эффект в меню.")
+print("[DEPA SKIN v3.0 XENO] Загружен. Только PlayerGui. Burst при попадании.")
