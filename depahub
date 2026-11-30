@@ -1,90 +1,74 @@
---[[
-    ⚡ ULTIMATE HUB v3.0 | PREMIUM EDITION ⚡
-    Универсальный хаб для большинства игр Roblox
-    Автор: Твой брат 😎
-    
-    Загрузка: loadstring(game:HttpGet("URL_СКРИПТА"))()
-]]
+--[[ ⚡ ULTIMATE HUB v3.1 | PREMIUM EDITION ⚡ ]]
 
---============================================================
--- СЕРВИСЫ
---============================================================
-local Players           = game:GetService("Players")
-local UserInputService  = game:GetService("UserInputService")
-local TweenService      = game:GetService("TweenService")
-local RunService        = game:GetService("RunService")
-local CoreGui           = game:GetService("CoreGui")
-local Lighting          = game:GetService("Lighting")
-local Workspace         = game:GetService("Workspace")
+local Players          = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService     = game:GetService("TweenService")
+local RunService       = game:GetService("RunService")
+local CoreGui          = game:GetService("CoreGui")
+local Lighting         = game:GetService("Lighting")
+local Workspace        = game:GetService("Workspace")
 
 local LocalPlayer = Players.LocalPlayer
 local Camera      = Workspace.CurrentCamera
 
---============================================================
--- ЗАЩИТА ОТ ДУБЛИРОВАНИЯ
---============================================================
-if CoreGui:FindFirstChild("UltimateHubPremium") then
-    CoreGui.UltimateHubPremium:Destroy()
+-- защита
+local success, err = pcall(function()
+    if CoreGui:FindFirstChild("UltimateHubPremium") then
+        CoreGui.UltimateHubPremium:Destroy()
+    end
+end)
+if not success then
+    for _, g in ipairs(game:GetService("CoreGui"):GetChildren()) do
+        if g.Name == "UltimateHubPremium" then g:Destroy() end
+    end
 end
 
---============================================================
--- НАСТРОЙКИ ТЕМЫ (PREMIUM LOOK)
---============================================================
 local Theme = {
-    Background      = Color3.fromRGB(15, 15, 20),
-    Secondary       = Color3.fromRGB(22, 22, 30),
-    Accent          = Color3.fromRGB(138, 43, 226),   -- Фиолетовый
-    Accent2         = Color3.fromRGB(75, 0, 130),
-    Text            = Color3.fromRGB(240, 240, 250),
-    SubText         = Color3.fromRGB(150, 150, 170),
-    Success         = Color3.fromRGB(0, 255, 140),
-    Danger          = Color3.fromRGB(255, 60, 90),
-    ToggleOff       = Color3.fromRGB(60, 60, 75),
-    Stroke          = Color3.fromRGB(45, 45, 60),
-    Font            = Enum.Font.GothamMedium,
-    FontBold        = Enum.Font.GothamBold,
+    Background = Color3.fromRGB(15,15,20),
+    Secondary  = Color3.fromRGB(22,22,30),
+    Accent     = Color3.fromRGB(138,43,226),
+    Accent2    = Color3.fromRGB(75,0,130),
+    Text       = Color3.fromRGB(240,240,250),
+    SubText    = Color3.fromRGB(150,150,170),
+    Danger     = Color3.fromRGB(255,60,90),
+    ToggleOff  = Color3.fromRGB(60,60,75),
+    Stroke     = Color3.fromRGB(45,45,60),
+    Font       = Enum.Font.GothamMedium,
+    FontBold   = Enum.Font.GothamBold,
 }
 
---============================================================
--- УТИЛИТЫ
---============================================================
-local function tween(obj, props, time, style)
-    local t = TweenService:Create(obj, TweenInfo.new(time or 0.25, style or Enum.EasingStyle.Quart, Enum.EasingDirection.Out), props)
-    t:Play()
-    return t
+local function tween(o, p, t, s)
+    local tw = TweenService:Create(o, TweenInfo.new(t or 0.25, s or Enum.EasingStyle.Quart, Enum.EasingDirection.Out), p)
+    tw:Play()
+    return tw
 end
 
-local function makeStroke(parent, color, thickness)
+local function makeStroke(p, c, th)
     local s = Instance.new("UIStroke")
-    s.Color = color or Theme.Stroke
-    s.Thickness = thickness or 1
-    s.Parent = parent
+    s.Color = c or Theme.Stroke
+    s.Thickness = th or 1
+    s.Parent = p
     return s
 end
 
-local function makeCorner(parent, radius)
+local function makeCorner(p, r)
     local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, radius or 8)
-    c.Parent = parent
+    c.CornerRadius = UDim.new(0, r or 8)
+    c.Parent = p
     return c
 end
 
---============================================================
--- ГЛАВНЫЙ GUI
---============================================================
+-- ============ GUI ============
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "UltimateHubPremium"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.DisplayOrder = 999
-ScreenGui.Parent = CoreGui
+pcall(function() ScreenGui.Parent = CoreGui end)
+if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
 
---============================================================
--- ГЛАВНЫЙ ФРЕЙМ
---============================================================
 local Main = Instance.new("Frame")
-Main.Name = "Main"
 Main.Size = UDim2.new(0, 560, 0, 380)
 Main.Position = UDim2.new(0.5, -280, 0.5, -190)
 Main.BackgroundColor3 = Theme.Background
@@ -94,18 +78,14 @@ Main.Parent = ScreenGui
 makeCorner(Main, 14)
 makeStroke(Main, Theme.Stroke, 1)
 
--- Верхняя полоска акцента
 local TopGlow = Instance.new("Frame")
 TopGlow.Size = UDim2.new(1, 0, 0, 3)
 TopGlow.BackgroundColor3 = Theme.Accent
 TopGlow.BorderSizePixel = 0
 TopGlow.Parent = Main
 
---============================================================
--- ТОПБАР
---============================================================
+-- TOPBAR
 local TopBar = Instance.new("Frame")
-TopBar.Name = "TopBar"
 TopBar.Size = UDim2.new(1, 0, 0, 42)
 TopBar.Position = UDim2.new(0, 0, 0, 3)
 TopBar.BackgroundColor3 = Theme.Secondary
@@ -113,58 +93,33 @@ TopBar.BorderSizePixel = 0
 TopBar.Parent = Main
 
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -130, 1, 0)
+Title.Size = UDim2.new(1, -180, 1, 0)
 Title.Position = UDim2.new(0, 16, 0, 0)
 Title.BackgroundTransparency = 1
 Title.Text = "⚡ ULTIMATE HUB  •  PREMIUM"
 Title.Font = Theme.FontBold
-Title.TextSize = 15
+Title.TextSize = 14
 Title.TextColor3 = Theme.Text
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent = TopBar
 
--- Индикатор "PREMIUM"
-local PremiumBadge = Instance.new("Frame")
-PremiumBadge.Size = UDim2.new(0, 78, 0, 22)
-PremiumBadge.Position = UDim2.new(1, -110, 0.5, -11)
-PremiumBadge.BackgroundColor3 = Theme.Accent2
-PremiumBadge.BorderSizePixel = 0
-PremiumBadge.Parent = TopBar
-makeCorner(PremiumBadge, 6)
-makeStroke(PremiumBadge, Theme.Accent, 1)
-
-local PremiumText = Instance.new("TextLabel")
-PremiumText.Size = UDim2.new(1, 0, 1, 0)
-PremiumText.BackgroundTransparency = 1
-PremiumText.Text = "★ PREMIUM"
-PremiumText.Font = Theme.FontBold
-PremiumText.TextSize = 11
-PremiumText.TextColor3 = Theme.Accent
-PremiumText.Parent = PremiumBadge
-
--- Кнопки управления
-local function makeTopButton(text, xOffset, color)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 26, 0, 26)
-    btn.Position = UDim2.new(1, xOffset, 0.5, -13)
-    btn.BackgroundColor3 = Theme.Background
-    btn.Text = text
-    btn.TextColor3 = color or Theme.Text
-    btn.Font = Theme.FontBold
-    btn.TextSize = 14
-    btn.AutoButtonColor = false
-    btn.BorderSizePixel = 0
-    btn.Parent = TopBar
-    makeCorner(btn, 6)
-    local stroke = makeStroke(btn, Theme.Stroke, 1)
-    
-    btn.MouseEnter:Connect(function()
-        tween(btn, {BackgroundColor3 = color and color:Lerp(Color3.new(0,0,0), 0.7) or Theme.Accent}, 0.15)
-    end)
-    btn.MouseLeave:Connect(function()
-        tween(btn, {BackgroundColor3 = Theme.Background}, 0.15)
-    end)
-    return btn
+local function makeTopButton(text, xOff, color)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0, 26, 0, 26)
+    b.Position = UDim2.new(1, xOff, 0.5, -13)
+    b.BackgroundColor3 = Theme.Background
+    b.Text = text
+    b.TextColor3 = color or Theme.Text
+    b.Font = Theme.FontBold
+    b.TextSize = 14
+    b.AutoButtonColor = false
+    b.BorderSizePixel = 0
+    b.Parent = TopBar
+    makeCorner(b, 6)
+    makeStroke(b, Theme.Stroke, 1)
+    b.MouseEnter:Connect(function() tween(b, {BackgroundColor3 = color and color:Lerp(Color3.new(0,0,0),0.7) or Theme.Accent}, 0.15) end)
+    b.MouseLeave:Connect(function() tween(b, {BackgroundColor3 = Theme.Background}, 0.15) end)
+    return b
 end
 
 local MinBtn   = makeTopButton("—", -42)
@@ -172,41 +127,42 @@ local CloseBtn = makeTopButton("✕", -12, Theme.Danger)
 
 CloseBtn.MouseButton1Click:Connect(function()
     tween(Main, {Size = UDim2.new(0, 560, 0, 0)}, 0.25)
-    task.wait(0.25)
+    task.wait(0.28)
     ScreenGui:Destroy()
 end)
 
---============================================================
--- DRAGGING
---============================================================
+-- сворачивание
+local minimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        tween(Main, {Size = UDim2.new(0, 560, 0, 45)}, 0.25)
+    else
+        tween(Main, {Size = UDim2.new(0, 560, 0, 380)}, 0.25)
+    end
+end)
+
+-- DRAG
 do
     local dragging, dragInput, dragStart, startPos
-    TopBar.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPos = Main.Position
-            input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then dragging = false end
-            end)
+    TopBar.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            dragging = true; dragStart = i.Position; startPos = Main.Position
+            i.Changed:Connect(function() if i.UserInputState == Enum.UserInputState.End then dragging = false end end)
         end
     end)
-    TopBar.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-            dragInput = input
-        end
+    TopBar.InputChanged:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch then dragInput = i end
     end)
-    UserInputService.InputChanged:Connect(function(input)
-        if input == dragInput and dragging then
-            local delta = input.Position - dragStart
-            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    UserInputService.InputChanged:Connect(function(i)
+        if i == dragInput and dragging then
+            local d = i.Position - dragStart
+            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
         end
     end)
 end
 
---============================================================
--- БОКОВОЕ МЕНЮ (TABS)
---============================================================
+-- SIDEBAR
 local SideBar = Instance.new("Frame")
 SideBar.Size = UDim2.new(0, 140, 1, -45)
 SideBar.Position = UDim2.new(0, 0, 0, 45)
@@ -214,18 +170,11 @@ SideBar.BackgroundColor3 = Theme.Secondary
 SideBar.BorderSizePixel = 0
 SideBar.Parent = Main
 
-local SideBarLayout = Instance.new("UIListLayout")
-SideBarLayout.Padding = UDim.new(0, 6)
-SideBarLayout.SortOrder = Enum.SortOrder.LayoutOrder
-SideBarLayout.Parent = SideBar
+local SL = Instance.new("UIListLayout")
+SL.Padding = UDim.new(0, 6); SL.SortOrder = Enum.SortOrder.LayoutOrder; SL.Parent = SideBar
+local SP = Instance.new("UIPadding")
+SP.PaddingTop = UDim.new(0, 10); SP.PaddingLeft = UDim.new(0, 8); SP.PaddingRight = UDim.new(0, 8); SP.Parent = SideBar
 
-local SideBarPadding = Instance.new("UIPadding")
-SideBarPadding.PaddingTop = UDim.new(0, 10)
-SideBarPadding.PaddingLeft = UDim.new(0, 8)
-SideBarPadding.PaddingRight = UDim.new(0, 8)
-SideBarPadding.Parent = SideBar
-
--- Контент-контейнер
 local Content = Instance.new("Frame")
 Content.Size = UDim2.new(1, -140, 1, -45)
 Content.Position = UDim2.new(0, 140, 0, 45)
@@ -244,14 +193,10 @@ ContentScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 ContentScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 ContentScroll.Parent = Content
 
-local ContentLayout = Instance.new("UIListLayout")
-ContentLayout.Padding = UDim.new(0, 8)
-ContentLayout.SortOrder = Enum.SortOrder.LayoutOrder
-ContentLayout.Parent = ContentScroll
+local CL = Instance.new("UIListLayout")
+CL.Padding = UDim.new(0, 8); CL.SortOrder = Enum.SortOrder.LayoutOrder; CL.Parent = ContentScroll
 
---============================================================
--- СИСТЕМА ВКЛАДОК
---============================================================
+-- TABS
 local Tabs = {}
 local ActiveTab = nil
 local TabButtons = {}
@@ -265,7 +210,7 @@ local function CreateTab(name, icon)
     btn.BorderSizePixel = 0
     btn.Parent = SideBar
     makeCorner(btn, 6)
-    
+
     local line = Instance.new("Frame")
     line.Size = UDim2.new(0, 3, 0.6, 0)
     line.Position = UDim2.new(0, 0, 0.2, 0)
@@ -274,34 +219,31 @@ local function CreateTab(name, icon)
     line.Visible = false
     line.Parent = btn
     makeCorner(line, 2)
-    
+
     local label = Instance.new("TextLabel")
     label.Size = UDim2.new(1, -20, 1, 0)
     label.Position = UDim2.new(0, 14, 0, 0)
     label.BackgroundTransparency = 1
-    label.Text = (icon and icon .. " " or "") .. name
+    label.Text = (icon and icon.." " or "")..name
     label.TextColor3 = Theme.SubText
     label.Font = Theme.Font
     label.TextSize = 13
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.Parent = btn
-    
-    -- Контент-страница
+
     local page = Instance.new("Frame")
     page.Size = UDim2.new(1, 0, 0, 0)
     page.BackgroundTransparency = 1
     page.Visible = false
     page.Parent = ContentScroll
     page.AutomaticSize = Enum.AutomaticSize.Y
-    local pageLayout = Instance.new("UIListLayout")
-    pageLayout.Padding = UDim.new(0, 8)
-    pageLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    pageLayout.Parent = page
-    
-    local tabData = { Button = btn, Page = page, Name = name, Line = line, Label = label }
-    Tabs[name] = tabData
-    table.insert(TabButtons, tabData)
-    
+    local pl = Instance.new("UIListLayout")
+    pl.Padding = UDim.new(0, 8); pl.SortOrder = Enum.SortOrder.LayoutOrder; pl.Parent = page
+
+    local data = {Button=btn, Page=page, Name=name, Line=line, Label=label}
+    Tabs[name] = data
+    table.insert(TabButtons, data)
+
     local function selectTab()
         for _, t in pairs(Tabs) do
             t.Page.Visible = false
@@ -315,329 +257,200 @@ local function CreateTab(name, icon)
         line.Visible = true
         ActiveTab = name
     end
-    
+
     btn.MouseButton1Click:Connect(selectTab)
-    btn.MouseEnter:Connect(function()
-        if ActiveTab ~= name then
-            tween(btn, {BackgroundColor3 = Theme.Background:Lerp(Theme.Accent, 0.1)}, 0.15)
-        end
-    end)
-    btn.MouseLeave:Connect(function()
-        if ActiveTab ~= name then
-            tween(btn, {BackgroundColor3 = Theme.Background}, 0.15)
-        end
-    end)
-    
+    btn.MouseEnter:Connect(function() if ActiveTab ~= name then tween(btn, {BackgroundColor3 = Theme.Background:Lerp(Theme.Accent,0.1)},0.15) end end)
+    btn.MouseLeave:Connect(function() if ActiveTab ~= name then tween(btn, {BackgroundColor3 = Theme.Background},0.15) end end)
+
     if not ActiveTab then selectTab() end
-    return tabData
+    return data
 end
 
---============================================================
--- КОМПОНЕНТЫ UI
---============================================================
+-- API
 local API = {}
 
--- Section
 function API:Section(tab, title)
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, 0, 0, 26)
-    frame.BackgroundTransparency = 1
-    frame.Parent = Tabs[tab].Page
-    
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, 0, 1, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = "▸ " .. title:upper()
-    lbl.Font = Theme.FontBold
-    lbl.TextSize = 11
-    lbl.TextColor3 = Theme.Accent
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Parent = frame
-    return frame
+    local f = Instance.new("Frame")
+    f.Size = UDim2.new(1, 0, 0, 26)
+    f.BackgroundTransparency = 1
+    f.Parent = Tabs[tab].Page
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, 0, 1, 0)
+    l.BackgroundTransparency = 1
+    l.Text = "▸ "..title:upper()
+    l.Font = Theme.FontBold
+    l.TextSize = 11
+    l.TextColor3 = Theme.Accent
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = f
 end
 
--- Toggle
-function API:Toggle(tab, text, default, callback)
-    local holder = Instance.new("Frame")
-    holder.Size = UDim2.new(1, 0, 0, 34)
-    holder.BackgroundColor3 = Theme.Secondary
-    holder.BorderSizePixel = 0
-    holder.Parent = Tabs[tab].Page
-    makeCorner(holder, 6)
-    makeStroke(holder, Theme.Stroke, 1)
-    
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, -60, 1, 0)
-    lbl.Position = UDim2.new(0, 12, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = text
-    lbl.Font = Theme.Font
-    lbl.TextSize = 13
-    lbl.TextColor3 = Theme.Text
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Parent = holder
-    
+function API:Toggle(tab, text, default, cb)
+    local h = Instance.new("Frame")
+    h.Size = UDim2.new(1, 0, 0, 34)
+    h.BackgroundColor3 = Theme.Secondary
+    h.BorderSizePixel = 0
+    h.Parent = Tabs[tab].Page
+    makeCorner(h, 6); makeStroke(h, Theme.Stroke, 1)
+
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, -60, 1, 0)
+    l.Position = UDim2.new(0, 12, 0, 0)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.Font = Theme.Font
+    l.TextSize = 13
+    l.TextColor3 = Theme.Text
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = h
+
     local bg = Instance.new("Frame")
     bg.Size = UDim2.new(0, 38, 0, 20)
     bg.Position = UDim2.new(1, -50, 0.5, -10)
     bg.BackgroundColor3 = default and Theme.Accent or Theme.ToggleOff
     bg.BorderSizePixel = 0
-    bg.Parent = holder
+    bg.Parent = h
     makeCorner(bg, 10)
-    
+
     local dot = Instance.new("Frame")
     dot.Size = UDim2.new(0, 14, 0, 14)
-    dot.Position = default and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)
+    dot.Position = default and UDim2.new(1,-17,0.5,-7) or UDim2.new(0,3,0.5,-7)
     dot.BackgroundColor3 = Theme.Text
     dot.BorderSizePixel = 0
     dot.Parent = bg
     makeCorner(dot, 7)
-    
+
     local state = default or false
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 1, 0)
-    btn.BackgroundTransparency = 1
-    btn.Text = ""
-    btn.Parent = holder
-    
-    btn.MouseButton1Click:Connect(function()
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, 0, 1, 0)
+    b.BackgroundTransparency = 1
+    b.Text = ""
+    b.Parent = h
+
+    b.MouseButton1Click:Connect(function()
         state = not state
         tween(bg, {BackgroundColor3 = state and Theme.Accent or Theme.ToggleOff}, 0.2)
-        tween(dot, {Position = state and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)}, 0.2)
-        if callback then pcall(callback, state) end
+        tween(dot, {Position = state and UDim2.new(1,-17,0.5,-7) or UDim2.new(0,3,0.5,-7)}, 0.2)
+        if cb then pcall(cb, state) end
     end)
-    if default and callback then pcall(callback, true) end
+    if default and cb then pcall(cb, true) end
 end
 
--- Button
-function API:Button(tab, text, callback)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 0, 34)
-    btn.BackgroundColor3 = Theme.Secondary
-    btn.Text = ""
-    btn.AutoButtonColor = false
-    btn.BorderSizePixel = 0
-    btn.Parent = Tabs[tab].Page
-    makeCorner(btn, 6)
-    makeStroke(btn, Theme.Stroke, 1)
-    
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, 0, 1, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = text
-    lbl.Font = Theme.FontBold
-    lbl.TextSize = 13
-    lbl.TextColor3 = Theme.Text
-    lbl.Parent = btn
-    
-    btn.MouseEnter:Connect(function()
-        tween(btn, {BackgroundColor3 = Theme.Accent2}, 0.15)
-    end)
-    btn.MouseLeave:Connect(function()
-        tween(btn, {BackgroundColor3 = Theme.Secondary}, 0.15)
-    end)
-    btn.MouseButton1Click:Connect(function()
-        if callback then pcall(callback) end
-    end)
-    return btn
+function API:Button(tab, text, cb)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, 0, 0, 34)
+    b.BackgroundColor3 = Theme.Secondary
+    b.Text = ""
+    b.AutoButtonColor = false
+    b.BorderSizePixel = 0
+    b.Parent = Tabs[tab].Page
+    makeCorner(b, 6); makeStroke(b, Theme.Stroke, 1)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, 0, 1, 0)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.Font = Theme.FontBold
+    l.TextSize = 13
+    l.TextColor3 = Theme.Text
+    l.Parent = b
+    b.MouseEnter:Connect(function() tween(b, {BackgroundColor3 = Theme.Accent2}, 0.15) end)
+    b.MouseLeave:Connect(function() tween(b, {BackgroundColor3 = Theme.Secondary}, 0.15) end)
+    b.MouseButton1Click:Connect(function() if cb then pcall(cb) end end)
 end
 
--- Slider
-function API:Slider(tab, text, min, max, default, callback)
-    local holder = Instance.new("Frame")
-    holder.Size = UDim2.new(1, 0, 0, 52)
-    holder.BackgroundColor3 = Theme.Secondary
-    holder.BorderSizePixel = 0
-    holder.Parent = Tabs[tab].Page
-    makeCorner(holder, 6)
-    makeStroke(holder, Theme.Stroke, 1)
-    
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, -90, 0, 22)
-    lbl.Position = UDim2.new(0, 12, 0, 4)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = text
-    lbl.Font = Theme.Font
-    lbl.TextSize = 13
-    lbl.TextColor3 = Theme.Text
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Parent = holder
-    
-    local valLbl = Instance.new("TextLabel")
-    valLbl.Size = UDim2.new(0, 70, 0, 22)
-    valLbl.Position = UDim2.new(1, -80, 0, 4)
-    valLbl.BackgroundTransparency = 1
-    valLbl.Text = tostring(default)
-    valLbl.Font = Theme.FontBold
-    valLbl.TextSize = 12
-    valLbl.TextColor3 = Theme.Accent
-    valLbl.TextXAlignment = Enum.TextXAlignment.Right
-    valLbl.Parent = holder
-    
-    local barBg = Instance.new("Frame")
-    barBg.Size = UDim2.new(1, -24, 0, 6)
-    barBg.Position = UDim2.new(0, 12, 1, -16)
-    barBg.BackgroundColor3 = Theme.ToggleOff
-    barBg.BorderSizePixel = 0
-    barBg.Parent = holder
-    makeCorner(barBg, 3)
-    
+function API:Slider(tab, text, min, max, default, cb)
+    local h = Instance.new("Frame")
+    h.Size = UDim2.new(1, 0, 0, 52)
+    h.BackgroundColor3 = Theme.Secondary
+    h.BorderSizePixel = 0
+    h.Parent = Tabs[tab].Page
+    makeCorner(h, 6); makeStroke(h, Theme.Stroke, 1)
+
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, -90, 0, 22)
+    l.Position = UDim2.new(0, 12, 0, 4)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.Font = Theme.Font
+    l.TextSize = 13
+    l.TextColor3 = Theme.Text
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = h
+
+    local v = Instance.new("TextLabel")
+    v.Size = UDim2.new(0, 70, 0, 22)
+    v.Position = UDim2.new(1, -80, 0, 4)
+    v.BackgroundTransparency = 1
+    v.Text = tostring(default)
+    v.Font = Theme.FontBold
+    v.TextSize = 12
+    v.TextColor3 = Theme.Accent
+    v.TextXAlignment = Enum.TextXAlignment.Right
+    v.Parent = h
+
+    local bg = Instance.new("Frame")
+    bg.Size = UDim2.new(1, -24, 0, 6)
+    bg.Position = UDim2.new(0, 12, 1, -16)
+    bg.BackgroundColor3 = Theme.ToggleOff
+    bg.BorderSizePixel = 0
+    bg.Parent = h
+    makeCorner(bg, 3)
+
     local fill = Instance.new("Frame")
     fill.Size = UDim2.new((default-min)/(max-min), 0, 1, 0)
     fill.BackgroundColor3 = Theme.Accent
     fill.BorderSizePixel = 0
-    fill.Parent = barBg
+    fill.Parent = bg
     makeCorner(fill, 3)
-    
+
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 1, 0)
     btn.BackgroundTransparency = 1
     btn.Text = ""
-    btn.Parent = barBg
-    
+    btn.Parent = bg
+
     local dragging = false
     local function update(input)
-        local rel = math.clamp((input.Position.X - barBg.AbsolutePosition.X) / barBg.AbsoluteSize.X, 0, 1)
-        local value = math.floor(min + (max - min) * rel + 0.5)
+        local rel = math.clamp((input.Position.X - bg.AbsolutePosition.X) / bg.AbsoluteSize.X, 0, 1)
+        local val = math.floor(min + (max-min)*rel + 0.5)
         fill.Size = UDim2.new(rel, 0, 1, 0)
-        valLbl.Text = tostring(value)
-        if callback then pcall(callback, value) end
+        v.Text = tostring(val)
+        if cb then pcall(cb, val) end
     end
-    
-    btn.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            update(input)
+
+    btn.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            dragging = true; update(i)
         end
     end)
-    UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
-        end
+    UserInputService.InputEnded:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = false end
     end)
-    UserInputService.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            update(input)
-        end
+    UserInputService.InputChanged:Connect(function(i)
+        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then update(i) end
     end)
-    if callback then pcall(callback, default) end
+    if cb then pcall(cb, default) end
 end
 
--- Dropdown
-function API:Dropdown(tab, text, options, default, callback)
-    local holder = Instance.new("Frame")
-    holder.Size = UDim2.new(1, 0, 0, 34)
-    holder.BackgroundColor3 = Theme.Secondary
-    holder.BorderSizePixel = 0
-    holder.ClipsDescendants = true
-    holder.Parent = Tabs[tab].Page
-    makeCorner(holder, 6)
-    makeStroke(holder, Theme.Stroke, 1)
-    
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, -120, 0, 34)
-    lbl.Position = UDim2.new(0, 12, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = text
-    lbl.Font = Theme.Font
-    lbl.TextSize = 13
-    lbl.TextColor3 = Theme.Text
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Parent = holder
-    
-    local selected = Instance.new("TextLabel")
-    selected.Size = UDim2.new(0, 90, 0, 34)
-    selected.Position = UDim2.new(1, -100, 0, 0)
-    selected.BackgroundTransparency = 1
-    selected.Text = default or "Выбрать ▾"
-    selected.Font = Theme.FontBold
-    selected.TextSize = 12
-    selected.TextColor3 = Theme.Accent
-    selected.TextXAlignment = Enum.TextXAlignment.Right
-    selected.Parent = holder
-    
-    local list = Instance.new("Frame")
-    list.Size = UDim2.new(1, 0, 0, 0)
-    list.Position = UDim2.new(0, 0, 0, 34)
-    list.BackgroundTransparency = 1
-    list.Parent = holder
-    
-    local listLayout = Instance.new("UIListLayout")
-    listLayout.Padding = UDim.new(0, 4)
-    listLayout.Parent = list
-    
-    local listPad = Instance.new("UIPadding")
-    listPad.PaddingTop = UDim.new(0, 4)
-    listPad.PaddingLeft = UDim.new(0, 6)
-    listPad.PaddingRight = UDim.new(0, 6)
-    listPad.PaddingBottom = UDim.new(0, 6)
-    listPad.Parent = list
-    
-    local opened = false
-    local function buildList()
-        for _, c in ipairs(list:GetChildren()) do
-            if c:IsA("TextButton") then c:Destroy() end
-        end
-        for _, opt in ipairs(options) do
-            local ob = Instance.new("TextButton")
-            ob.Size = UDim2.new(1, 0, 0, 26)
-            ob.BackgroundColor3 = Theme.Background
-            ob.Text = tostring(opt)
-            ob.Font = Theme.Font
-            ob.TextSize = 12
-            ob.TextColor3 = Theme.Text
-            ob.AutoButtonColor = false
-            ob.BorderSizePixel = 0
-            ob.Parent = list
-            makeCorner(ob, 4)
-            ob.MouseEnter:Connect(function() tween(ob, {BackgroundColor3 = Theme.Accent2}, 0.15) end)
-            ob.MouseLeave:Connect(function() tween(ob, {BackgroundColor3 = Theme.Background}, 0.15) end)
-            ob.MouseButton1Click:Connect(function()
-                selected.Text = tostring(opt) .. " ▾"
-                if callback then pcall(callback, opt) end
-                opened = false
-                local h = 34 + (#options * 30) + 8
-                tween(holder, {Size = UDim2.new(1, 0, 0, 34)}, 0.2)
-                tween(list, {Size = UDim2.new(1, 0, 0, 0)}, 0.2)
-            end)
-        end
-    end
-    buildList()
-    
-    local open = Instance.new("TextButton")
-    open.Size = UDim2.new(1, 0, 0, 34)
-    open.BackgroundTransparency = 1
-    open.Text = ""
-    open.Parent = holder
-    open.MouseButton1Click:Connect(function()
-        opened = not opened
-        local h = 34 + (#options * 30) + 8
-        tween(holder, {Size = UDim2.new(1, 0, 0, opened and h or 34)}, 0.25)
-        tween(list, {Size = UDim2.new(1, 0, 0, opened and (#options * 30) + 8 or 0)}, 0.25)
-    end)
-end
+function API:Textbox(tab, text, placeholder, cb)
+    local h = Instance.new("Frame")
+    h.Size = UDim2.new(1, 0, 0, 34)
+    h.BackgroundColor3 = Theme.Secondary
+    h.BorderSizePixel = 0
+    h.Parent = Tabs[tab].Page
+    makeCorner(h, 6); makeStroke(h, Theme.Stroke, 1)
 
--- Textbox
-function API:Textbox(tab, text, placeholder, callback)
-    local holder = Instance.new("Frame")
-    holder.Size = UDim2.new(1, 0, 0, 34)
-    holder.BackgroundColor3 = Theme.Secondary
-    holder.BorderSizePixel = 0
-    holder.Parent = Tabs[tab].Page
-    makeCorner(holder, 6)
-    makeStroke(holder, Theme.Stroke, 1)
-    
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(0.4, 0, 1, 0)
-    lbl.Position = UDim2.new(0, 12, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = text
-    lbl.Font = Theme.Font
-    lbl.TextSize = 13
-    lbl.TextColor3 = Theme.Text
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Parent = holder
-    
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(0.4, 0, 1, 0)
+    l.Position = UDim2.new(0, 12, 0, 0)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.Font = Theme.Font
+    l.TextSize = 13
+    l.TextColor3 = Theme.Text
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = h
+
     local box = Instance.new("TextBox")
     box.Size = UDim2.new(0.55, -12, 0, 24)
     box.Position = UDim2.new(0.45, 0, 0.5, -12)
@@ -650,178 +463,277 @@ function API:Textbox(tab, text, placeholder, callback)
     box.PlaceholderColor3 = Theme.SubText
     box.BorderSizePixel = 0
     box.ClearTextOnFocus = false
-    box.Parent = holder
-    makeCorner(box, 4)
-    makeStroke(box, Theme.Stroke, 1)
-    
-    box.FocusLost:Connect(function()
-        if callback then pcall(callback, box.Text) end
-    end)
+    box.Parent = h
+    makeCorner(box, 4); makeStroke(box, Theme.Stroke, 1)
+    box.FocusLost:Connect(function() if cb then pcall(cb, box.Text) end end)
 end
 
--- Label
 function API:Label(tab, text, color)
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, 0, 0, 20)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = text
-    lbl.Font = Theme.Font
-    lbl.TextSize = 12
-    lbl.TextColor3 = color or Theme.SubText
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Parent = Tabs[tab].Page
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, 0, 0, 20)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.Font = Theme.Font
+    l.TextSize = 12
+    l.TextColor3 = color or Theme.SubText
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = Tabs[tab].Page
 end
 
---============================================================
--- ЛОГИКА СКРИПТОВ
---============================================================
-local State = {
-    WalkSpeed = false,
-    JumpPower = false,
-    FullBright = false,
-    AntiAFK = false,
-    Fly = false,
-    Noclip = false,
-    ESP = false,
-    FPSBoost = false,
-}
+-- ============ ВКЛАДКИ ============
+CreateTab("Movement", "🏃")
+CreateTab("Visual", "👁️")
+CreateTab("Misc", "⚙️")
+CreateTab("Player", "👤")
+CreateTab("Info", "ℹ️")
 
--- WalkSpeed
-local wsConn
+-- ============ MOVEMENT ============
+API:Section("Movement", "Скорость и Прыжок")
+
+local State = {WalkSpeed=false, JumpPower=false, Noclip=false, ESP=false, Fly=false}
+local conns = {}
+
 API:Toggle("Movement", "Ускорение ходьбы", false, function(on)
     State.WalkSpeed = on
+    if conns.WS then conns.WS:Disconnect() end
     if on then
-        wsConn = RunService.Heartbeat:Connect(function()
-            local char = LocalPlayer.Character
-            local hum = char and char:FindFirstChildOfClass("Humanoid")
-            if hum then hum.WalkSpeed = 60 end
+        conns.WS = RunService.Heartbeat:Connect(function()
+            local c = LocalPlayer.Character
+            local hu = c and c:FindFirstChildOfClass("Humanoid")
+            if hu then hu.WalkSpeed = State.SpeedValue or 60 end
         end)
     else
-        if wsConn then wsConn:Disconnect() end
-        local char = LocalPlayer.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.WalkSpeed = 16 end
+        local c = LocalPlayer.Character
+        local hu = c and c:FindFirstChildOfClass("Humanoid")
+        if hu then hu.WalkSpeed = 16 end
     end
 end)
 
-API:Slider("Movement", "Скорость", 16, 200, 60, function(v)
+API:Slider("Movement", "Скорость", 16, 300, 60, function(v)
+    State.SpeedValue = v
     if State.WalkSpeed then
-        local char = LocalPlayer.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.WalkSpeed = v end
+        local c = LocalPlayer.Character
+        local hu = c and c:FindFirstChildOfClass("Humanoid")
+        if hu then hu.WalkSpeed = v end
     end
 end)
 
 API:Toggle("Movement", "Мощный прыжок", false, function(on)
     State.JumpPower = on
-    local char = LocalPlayer.Character
-    local hum = char and char:FindFirstChildOfClass("Humanoid")
-    if hum then
-        hum.UseJumpPower = true
-        hum.JumpPower = on and 150 or 50
+    local c = LocalPlayer.Character
+    local hu = c and c:FindFirstChildOfClass("Humanoid")
+    if hu then
+        hu.UseJumpPower = true
+        hu.JumpPower = on and 150 or 50
     end
 end)
 
--- Noclip
-local noclipConn
 API:Toggle("Movement", "Noclip", false, function(on)
     State.Noclip = on
+    if conns.Noclip then conns.Noclip:Disconnect() end
     if on then
-        noclipConn = RunService.Stepped:Connect(function()
-            local char = LocalPlayer.Character
-            if char then
-                for _, p in ipairs(char:GetDescendants()) do
-                    if p:IsA("BasePart") and p.CanCollide then
-                        p.CanCollide = false
-                    end
+        conns.Noclip = RunService.Stepped:Connect(function()
+            local c = LocalPlayer.Character
+            if c then
+                for _, p in ipairs(c:GetDescendants()) do
+                    if p:IsA("BasePart") and p.CanCollide then p.CanCollide = false end
                 end
             end
         end)
-    else
-        if noclipConn then noclipConn:Disconnect() end
     end
 end)
 
--- FullBright
+API:Button("Movement", "R6 Прыжок в воздухе (double jump)", function()
+    local c = LocalPlayer.Character
+    local hu = c and c:FindFirstChildOfClass("Humanoid")
+    if hu and hu:GetState() == Enum.HumanoidStateType.Freefall then
+        local hrp = c:FindFirstChild("HumanoidRootPart")
+        if hrp then hrp.Velocity = hrp.Velocity + Vector3.new(0, 50, 0) end
+    end
+end)
+
+API:Section("Movement", "Телепорты")
+API:Button("Movement", "Teleport на 0,100,0 (безопасно)", function()
+    local c = LocalPlayer.Character
+    local hrp = c and c:FindFirstChild("HumanoidRootPart")
+    if hrp then hrp.CFrame = CFrame.new(0, 100, 0) end
+end)
+
+-- ============ VISUAL ============
+API:Section("Visual", "Освещение")
+
 API:Toggle("Visual", "FullBright", false, function(on)
-    State.FullBright = on
     if on then
         Lighting.Ambient = Color3.fromRGB(255,255,255)
         Lighting.OutdoorAmbient = Color3.fromRGB(255,255,255)
         Lighting.Brightness = 2
         Lighting.ClockTime = 14
-        Lighting.FogEnd = 100000
     else
         Lighting.Ambient = Color3.fromRGB(70,70,70)
         Lighting.OutdoorAmbient = Color3.fromRGB(128,128,128)
         Lighting.Brightness = 1
-        Lighting.FogEnd = 100000
     end
 end)
 
--- ESP
-local espConn = nil
-local espBoxes = {}
 API:Toggle("Visual", "ESP (Box)", false, function(on)
     State.ESP = on
+    if conns.ESP then conns.ESP:Disconnect() end
     if on then
-        local function createESP(plr)
-            if plr == LocalPlayer then return end
-            local box = Drawing.new("Square")
-            box.Thickness = 1
-            box.Color = Theme.Accent
-            box.Filled = false
-            box.Visible = false
-            espBoxes[plr] = box
+        local boxes = {}
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer then
+                local b = Drawing.new("Square")
+                b.Thickness = 1; b.Color = Color3.fromRGB(138,43,226); b.Filled = false; b.Visible = false
+                boxes[p] = b
+            end
         end
-        for _, p in ipairs(Players:GetPlayers()) do createESP(p) end
-        Players.PlayerAdded:Connect(createESP)
-        
-        espConn = RunService.RenderStepped:Connect(function()
-            for plr, box in pairs(espBoxes) do
-                local char = plr.Character
-                local hrp = char and char:FindFirstChild("HumanoidRootPart")
-                local head = char and char:FindFirstChild("Head")
+        conns.ESP = RunService.RenderStepped:Connect(function()
+            for plr, b in pairs(boxes) do
+                local c = plr.Character
+                local hrp = c and c:FindFirstChild("HumanoidRootPart")
+                local head = c and c:FindFirstChild("Head")
                 if hrp and head then
                     local pos, onScreen = Camera:WorldToViewportPoint(hrp.Position)
                     if onScreen then
                         local hPos = Camera:WorldToViewportPoint(head.Position + Vector3.new(0, 0.5, 0))
                         local height = math.abs(pos.Y - hPos.Y)
                         local width = height * 0.6
-                        box.Size = Vector2.new(width, height)
-                        box.Position = Vector2.new(pos.X - width/2, hPos.Y)
-                        box.Visible = true
-                    else
-                        box.Visible = false
-                    end
-                else
-                    box.Visible = false
-                end
+                        b.Size = Vector2.new(width, height)
+                        b.Position = Vector2.new(pos.X - width/2, hPos.Y)
+                        b.Visible = true
+                    else b.Visible = false end
+                else b.Visible = false end
             end
         end)
+        State.ESPBoxes = boxes
     else
-        if espConn then espConn:Disconnect() end
-        for _, box in pairs(espBoxes) do box:Remove() end
-        espBoxes = {}
+        if State.ESPBoxes then
+            for _, b in pairs(State.ESPBoxes) do b:Remove() end
+            State.ESPBoxes = nil
+        end
     end
 end)
 
--- Anti-AFK
+-- ============ MISC ============
+API:Section("Misc", "Сервис")
+
 API:Toggle("Misc", "Anti-AFK", false, function(on)
-    State.AntiAFK = on
     if on then
-        LocalPlayer.Idled:Connect(function()
+        conns.AntiAFK = LocalPlayer.Idled:Connect(function()
             local vu = game:GetService("VirtualUser")
             vu:CaptureController()
             vu:ClickButton2(Vector2.new())
         end)
+    else
+        if conns.AntiAFK then conns.AntiAFK:Disconnect() end
     end
 end)
 
--- FPS Boost
-API:Toggle("Misc", "FPS Boost", false, function(on)
-    State.FPSBoost = on
-    if on then
-        settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
-        for _, v in ipairs(Lighting:GetChildren()) do
-            if
+API:Button("Misc", "Переподключиться (Rejoin)", function()
+    game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer)
+end)
+
+API:Button("Misc", "Сервер hop (наименьший пинг)", function()
+    local TS = game:GetService("TeleportService")
+    local HS = game:GetService("HttpService")
+    local ok, servers = pcall(function()
+        return HS:JSONDecode(game:HttpGet("https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"))
+    end)
+    if ok and servers and servers.data then
+        for _, s in ipairs(servers.data) do
+            if s.playing < s.maxPlayers then
+                TS:TeleportToPlaceInstance(game.PlaceId, s.id, LocalPlayer)
+                return
+            end
+        end
+    end
+end)
+
+-- ============ PLAYER ============
+API:Section("Player", "Информация")
+
+local function createStat(parent, label, value)
+    local f = Instance.new("Frame")
+    f.Size = UDim2.new(1, 0, 0, 30)
+    f.BackgroundColor3 = Theme.Secondary
+    f.BorderSizePixel = 0
+    f.Parent = parent
+    makeCorner(f, 6); makeStroke(f, Theme.Stroke, 1)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(0.5, -8, 1, 0)
+    l.Position = UDim2.new(0, 10, 0, 0)
+    l.BackgroundTransparency = 1
+    l.Text = label
+    l.Font = Theme.Font
+    l.TextSize = 12
+    l.TextColor3 = Theme.SubText
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = f
+    local v = Instance.new("TextLabel")
+    v.Size = UDim2.new(0.5, -8, 1, 0)
+    v.Position = UDim2.new(0.5, 0, 0, 0)
+    v.BackgroundTransparency = 1
+    v.Text = value
+    v.Font = Theme.FontBold
+    v.TextSize = 12
+    v.TextColor3 = Theme.Text
+    v.TextXAlignment = Enum.TextXAlignment.Right
+    v.Parent = f
+    return v
+end
+
+local nameStat = createStat(Tabs["Player"].Page, "Никнейм", LocalPlayer.Name)
+local displayStat = createStat(Tabs["Player"].Page, "Display", LocalPlayer.DisplayName)
+local idStat = createStat(Tabs["Player"].Page, "UserID", tostring(LocalPlayer.UserId))
+local gameStat = createStat(Tabs["Player"].Page, "Игра", game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name)
+local playersStat = createStat(Tabs["Player"].Page, "Игроков", tostring(#Players:GetPlayers()).."/"..tostring(Players.MaxPlayers))
+
+Players.PlayerAdded:Connect(function() playersStat.Text = #Players:GetPlayers().."/"..Players.MaxPlayers end)
+Players.PlayerRemoving:Connect(function() task.wait(0.1) playersStat.Text = #Players:GetPlayers().."/"..Players.MaxPlayers end)
+
+API:Section("Player", "Действия")
+API:Button("Player", "Копировать ник", function()
+    if setclipboard then setclipboard(LocalPlayer.Name) end
+end)
+API:Button("Player", "Respawn персонажа", function()
+    local c = LocalPlayer.Character
+    if c then c:BreakJoints() end
+end)
+
+-- ============ INFO ============
+API:Section("Info", "О скрипте")
+API:Label("Info", "⚡ ULTIMATE HUB v3.1 PREMIUM", Theme.Accent)
+API:Label("Info", "Универсальный хаб для большинства игр")
+API:Label("Info", "Не все функции работают в каждой игре.")
+API:Label("Info", "")
+API:Label("Info", "• Movement — скорость, прыжок, noclip")
+API:Label("Info", "• Visual — яркость, ESP")
+API:Label("Info", "• Misc — Anti-AFK, rejoin, server hop")
+API:Label("Info", "• Player — информация и действия")
+API:Label("Info", "")
+API:Label("Info", "Используй на свой страх и риск.", Theme.Danger)
+
+-- ============ УВЕДОМЛЕНИЕ ============
+local notif = Instance.new("Frame")
+notif.Size = UDim2.new(0, 260, 0, 40)
+notif.Position = UDim2.new(1, -280, 0, 20)
+notif.BackgroundColor3 = Theme.Secondary
+notif.BorderSizePixel = 0
+notif.Parent = ScreenGui
+makeCorner(notif, 8); makeStroke(notif, Theme.Accent, 1)
+local nl = Instance.new("TextLabel")
+nl.Size = UDim2.new(1, -20, 1, 0)
+nl.Position = UDim2.new(0, 10, 0, 0)
+nl.BackgroundTransparency = 1
+nl.Text = "⚡ Ultimate Hub загружен!"
+nl.Font = Theme.FontBold
+nl.TextSize = 13
+nl.TextColor3 = Theme.Text
+nl.TextXAlignment = Enum.TextXAlignment.Left
+nl.Parent = notif
+task.wait(3)
+tween(notif, {Position = UDim2.new(1, 20, 0, 20)}, 0.4)
+task.wait(0.5)
+notif:Destroy()
+
+print("[Ultimate Hub] Загружен успешно!")
