@@ -1,6 +1,5 @@
 -- ============================================================
--- Depa HUB  |  universal
--- @jirnyak_tg
+-- Depa HUB v2.2  |  @jirnyak_tg
 -- ============================================================
 
 local Players = game:GetService("Players")
@@ -15,7 +14,6 @@ if getgenv().DepaHubLoaded then
 end
 getgenv().DepaHubLoaded = true
 
--- ---------- палитра ----------
 local C = {
     bg      = Color3.fromRGB(13, 13, 17),
     panel   = Color3.fromRGB(19, 19, 25),
@@ -54,7 +52,6 @@ local mStroke = Instance.new("UIStroke", main)
 mStroke.Color = C.stroke
 mStroke.Thickness = 1
 
--- ---------- топбар ----------
 local topbar = Instance.new("Frame")
 topbar.Size = UDim2.new(1, 0, 0, 42)
 topbar.BackgroundColor3 = C.panel
@@ -77,7 +74,7 @@ local ver = Instance.new("TextLabel")
 ver.Size = UDim2.new(0, 120, 1, 0)
 ver.Position = UDim2.new(1, -160, 0, 0)
 ver.BackgroundTransparency = 1
-ver.Text = "v2.1  •  universal"
+ver.Text = "v2.2  •  universal"
 ver.TextColor3 = C.sub
 ver.Font = Enum.Font.Code
 ver.TextSize = 11
@@ -96,17 +93,14 @@ closeBtn.Parent = topbar
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
 closeBtn.MouseButton1Click:Connect(function() gui:Destroy() end)
 
--- ---------- сайдбар ----------
 local sidebar = Instance.new("Frame")
 sidebar.Size = UDim2.new(0, 150, 1, -42)
 sidebar.Position = UDim2.new(0, 0, 0, 42)
 sidebar.BackgroundColor3 = C.panel
 sidebar.BorderSizePixel = 0
 sidebar.Parent = main
-
 local sideList = Instance.new("UIListLayout")
 sideList.Padding = UDim.new(0, 4)
-sideList.SortOrder = Enum.SortOrder.LayoutOrder
 sideList.Parent = sidebar
 local sidePad = Instance.new("UIPadding")
 sidePad.PaddingTop = UDim.new(0, 10)
@@ -114,7 +108,6 @@ sidePad.PaddingLeft = UDim.new(0, 8)
 sidePad.PaddingRight = UDim.new(0, 8)
 sidePad.Parent = sidebar
 
--- ---------- контент ----------
 local content = Instance.new("Frame")
 content.Size = UDim2.new(1, -150, 1, -42)
 content.Position = UDim2.new(0, 150, 0, 42)
@@ -122,7 +115,6 @@ content.BackgroundColor3 = C.bg
 content.BorderSizePixel = 0
 content.Parent = main
 
--- ---------- статус-бар ----------
 local statusBar = Instance.new("TextLabel")
 statusBar.Size = UDim2.new(1, -300, 0, 20)
 statusBar.Position = UDim2.new(0, 160, 1, -26)
@@ -145,12 +137,10 @@ local log = function(msg, col)
     end)
 end
 
--- ---------- вкладки ----------
 local tabs = {}
 local function makeTab(name, icon)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 0, 32)
-    btn.BackgroundColor3 = C.panel
     btn.BackgroundTransparency = 1
     btn.Text = "  " .. icon .. "  " .. name
     btn.TextColor3 = C.sub
@@ -174,7 +164,6 @@ local function makeTab(name, icon)
 
     local lay = Instance.new("UIListLayout")
     lay.Padding = UDim.new(0, 8)
-    lay.SortOrder = Enum.SortOrder.LayoutOrder
     lay.Parent = page
 
     btn.MouseButton1Click:Connect(function()
@@ -193,7 +182,6 @@ local function makeTab(name, icon)
     return page
 end
 
--- ---------- компоненты ----------
 local function section(parent, title)
     local card = Instance.new("Frame")
     card.Size = UDim2.new(1, -10, 0, 0)
@@ -205,19 +193,15 @@ local function section(parent, title)
     local st = Instance.new("UIStroke", card)
     st.Color = C.stroke
     st.Thickness = 1
-
     local pad = Instance.new("UIPadding")
     pad.PaddingTop = UDim.new(0, 8)
     pad.PaddingBottom = UDim.new(0, 8)
     pad.PaddingLeft = UDim.new(0, 10)
     pad.PaddingRight = UDim.new(0, 10)
     pad.Parent = card
-
     local lay = Instance.new("UIListLayout")
     lay.Padding = UDim.new(0, 6)
-    lay.SortOrder = Enum.SortOrder.LayoutOrder
     lay.Parent = card
-
     local h = Instance.new("TextLabel")
     h.Size = UDim2.new(1, 0, 0, 18)
     h.BackgroundTransparency = 1
@@ -227,10 +211,10 @@ local function section(parent, title)
     h.TextSize = 10
     h.TextXAlignment = Enum.TextXAlignment.Left
     h.Parent = card
-
     return card
 end
 
+-- toggle с ручным управлением
 local function toggle(parent, label, default, callback)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, 0, 0, 28)
@@ -262,12 +246,14 @@ local function toggle(parent, label, default, callback)
     Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
 
     local state = default
-    local function set(v)
+    local function set(v, silent)
         state = v
         TweenService:Create(sw, TweenInfo.new(0.15), {BackgroundColor3 = v and C.on or C.off}):Play()
         TweenService:Create(knob, TweenInfo.new(0.15), {Position = UDim2.new(0, v and 20 or 2, 0.5, -7)}):Play()
-        local ok, err = pcall(callback, v)
-        if not ok then warn(err) end
+        if not silent then
+            local ok, err = pcall(callback, v)
+            if not ok then warn(err) end
+        end
     end
 
     local click = Instance.new("TextButton")
@@ -353,9 +339,7 @@ local function button(parent, label, callback, danger)
     b.TextSize = 12
     b.Parent = parent
     Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
-    local s = Instance.new("UIStroke", b)
-    s.Color = C.stroke
-    s.Thickness = 1
+    local s = Instance.new("UIStroke", b); s.Color = C.stroke; s.Thickness = 1
     b.MouseButton1Click:Connect(function()
         local ok, err = pcall(callback)
         if not ok then log(tostring(err), C.danger) end
@@ -363,8 +347,6 @@ local function button(parent, label, callback, danger)
 end
 
 -- ---------- биндер ----------
-local bindState = { key = Enum.KeyCode.E, keyName = "E", listening = false }
-
 local function bindRow(parent, label, getKey, setKey)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, 0, 0, 28)
@@ -393,7 +375,10 @@ local function bindRow(parent, label, getKey, setKey)
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
     local s = Instance.new("UIStroke", btn); s.Color = C.stroke; s.Thickness = 1
 
+    local listening = false
     btn.MouseButton1Click:Connect(function()
+        if listening then return end
+        listening = true
         btn.Text = "..."
         local conn
         conn = UserInputService.InputBegan:Connect(function(input, gp)
@@ -401,6 +386,7 @@ local function bindRow(parent, label, getKey, setKey)
             if input.UserInputType == Enum.UserInputType.Keyboard then
                 setKey(input.KeyCode, input.KeyCode.Name)
                 btn.Text = input.KeyCode.Name
+                listening = false
                 conn:Disconnect()
             end
         end)
@@ -411,34 +397,34 @@ end
 -- МОДУЛИ
 -- ============================================================
 local state = { esp = false, aim = false, fly = false, speed = 50, farm = false }
+local aimFov = 300
+local setAimToggle -- определим позже
+local setESPToggle
 
--- === ESP: боксы, скелет, линии ===
+-- FOV circle
+local fovCircle
+pcall(function()
+    fovCircle = Drawing.new("Circle")
+    fovCircle.Thickness = 1.5
+    fovCircle.NumSides = 60
+    fovCircle.Radius = aimFov
+    fovCircle.Color = C.accent
+    fovCircle.Filled = false
+    fovCircle.Transparency = 0.5
+    fovCircle.Visible = false
+end)
+
+-- === ESP ===
 local espObjs = {}
-local drawCache = {}
-
-local function clearESP()
-    for _, o in pairs(espObjs) do pcall(function() o:Destroy() end) end
-    espObjs = {}
-    for _, o in pairs(drawCache) do pcall(function() o:Remove() end) end
-    drawCache = {}
-end
-
-local function newDraw(cls, props)
-    local d = Drawing.new(cls)
-    for k, v in pairs(props) do d[k] = v end
-    return d
-end
-
 local function makeESPFor(p)
     if p == LocalPlayer then return end
+    if espObjs[p] then return end
     local char = p.Character
     if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
     if not hrp then return end
 
-    -- highlight
     local hl = Instance.new("Highlight")
-    hl.Name = "DepaESP"
     hl.FillColor = C.line
     hl.OutlineColor = Color3.new(1,1,1)
     hl.FillTransparency = 0.75
@@ -462,28 +448,41 @@ local function makeESPFor(p)
     nameLbl.TextSize = 11
     nameLbl.Parent = nameTag
 
-    -- skeleton lines
-    local skeleton = {
-        head = newDraw("Line", {Thickness = 1.5, Color = C.skel, Transparency = 0.2}),
-        spine = newDraw("Line", {Thickness = 1.5, Color = C.skel, Transparency = 0.2}),
-        larm = newDraw("Line", {Thickness = 1.5, Color = C.skel, Transparency = 0.2}),
-        rarm = newDraw("Line", {Thickness = 1.5, Color = C.skel, Transparency = 0.2}),
-        lleg = newDraw("Line", {Thickness = 1.5, Color = C.skel, Transparency = 0.2}),
-        rleg = newDraw("Line", {Thickness = 1.5, Color = C.skel, Transparency = 0.2}),
-        link = newDraw("Line", {Thickness = 1.5, Color = C.line, Transparency = 0.2}),
-    }
+    local skel = {}
+    local lineLink
+    pcall(function()
+        local function L() local d = Drawing.new("Line"); d.Thickness = 1.5; d.Color = C.skel; d.Transparency = 0.2; d.Visible = false; return d end
+        skel.head = L(); skel.spine = L(); skel.larm = L(); skel.rarm = L(); skel.lleg = L(); skel.rleg = L()
+        lineLink = Drawing.new("Line")
+        lineLink.Thickness = 1.2
+        lineLink.Color = C.line
+        lineLink.Transparency = 0.6
+        lineLink.Visible = false
+    end)
 
-    espObjs[p] = {hl = hl, tag = nameTag, skel = skeleton, char = char}
+    espObjs[p] = {hl = hl, tag = nameTag, skel = skel, link = lineLink, char = char}
+end
+
+local function removeESP(p)
+    local d = espObjs[p]
+    if not d then return end
+    pcall(function() d.hl:Destroy() end)
+    pcall(function() d.tag:Destroy() end)
+    if d.skel then for _, l in pairs(d.skel) do pcall(function() l:Remove() end) end end
+    if d.link then pcall(function() d.link:Remove() end) end
+    espObjs[p] = nil
+end
+
+local function clearESP()
+    for p, _ in pairs(espObjs) do removeESP(p) end
 end
 
 local function updateESP()
     local cam = workspace.CurrentCamera
+    local vp = cam.ViewportSize
     for p, data in pairs(espObjs) do
         if not p.Character or not p.Character:FindFirstChild("HumanoidRootPart") then
-            pcall(function() data.hl:Destroy() end)
-            pcall(function() data.tag:Destroy() end)
-            for _, l in pairs(data.skel) do pcall(function() l:Remove() end) end
-            espObjs[p] = nil
+            removeESP(p)
         else
             local char = p.Character
             local head = char:FindFirstChild("Head")
@@ -501,29 +500,25 @@ local function updateESP()
                 return nil
             end
 
-            local h = vis(head)
-            local t = vis(torso)
-            local la = vis(larm)
-            local ra = vis(rarm)
-            local ll = vis(lleg)
-            local rl = vis(rleg)
-            local root = vis(hrp)
+            local h = vis(head); local t = vis(torso); local root = vis(hrp)
+            local la = vis(larm); local ra = vis(rarm); local ll = vis(lleg); local rl = vis(rleg)
 
             local S = data.skel
-            if h and t then S.head.From = h; S.head.To = t; S.head.Visible = true else S.head.Visible = false end
-            if t and ll then S.spine.From = t; S.spine.To = ll; S.spine.Visible = true else S.spine.Visible = false end
-            if t and la then S.larm.From = t; S.larm.To = la; S.larm.Visible = true else S.larm.Visible = false end
-            if t and ra then S.rarm.From = t; S.rarm.To = ra; S.rarm.Visible = true else S.rarm.Visible = false end
-            if ll and rl then S.lleg.From = ll; S.lleg.To = rl; S.lleg.Visible = true else S.lleg.Visible = false end
-            if root and t then S.rleg.From = root; S.rleg.To = t; S.rleg.Visible = true else S.rleg.Visible = false end
+            if S then
+                if h and t then S.head.From = h; S.head.To = t; S.head.Visible = true else S.head.Visible = false end
+                if t and ll then S.spine.From = t; S.spine.To = ll; S.spine.Visible = true else S.spine.Visible = false end
+                if t and la then S.larm.From = t; S.larm.To = la; S.larm.Visible = true else S.larm.Visible = false end
+                if t and ra then S.rarm.From = t; S.rarm.To = ra; S.rarm.Visible = true else S.rarm.Visible = false end
+                if ll and rl then S.lleg.From = ll; S.lleg.To = rl; S.lleg.Visible = true else S.lleg.Visible = false end
+                if root and t then S.rleg.From = root; S.rleg.To = t; S.rleg.Visible = true else S.rleg.Visible = false end
+            end
 
-            -- линия к персонажу (от низа экрана к root)
-            if root then
-                S.link.From = Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y)
-                S.link.To = root
-                S.link.Visible = true
-            else
-                S.link.Visible = false
+            if data.link and root then
+                data.link.From = Vector2.new(vp.X/2, vp.Y)
+                data.link.To = root
+                data.link.Visible = true
+            elseif data.link then
+                data.link.Visible = false
             end
         end
     end
@@ -534,43 +529,48 @@ local function setESP(on)
     clearESP()
     if not on then return end
     for _, p in ipairs(Players:GetPlayers()) do makeESPFor(p) end
-    Players.PlayerAdded:Connect(makeESPFor)
-    Players.PlayerRemoving:Connect(function(p)
-        if espObjs[p] then
-            pcall(function() espObjs[p].hl:Destroy() end)
-            pcall(function() espObjs[p].tag:Destroy() end)
-            for _, l in pairs(espObjs[p].skel) do pcall(function() l:Remove() end) end
-            espObjs[p] = nil
-        end
-    end)
 end
+Players.PlayerAdded:Connect(function(p) if state.esp then makeESPFor(p) end end)
+Players.PlayerRemoving:Connect(function(p) removeESP(p) end)
 
 -- === AIM ===
-local aimOn = false
-local aimFov = 500
-local function setAim(on)
-    aimOn = on
-    state.aim = on
-    log("aim " .. (on and "on" or "off"))
-end
-RunService.RenderStepped:Connect(function()
-    if not aimOn then return end
+local function getAimTarget()
     local cam = workspace.CurrentCamera
+    local center = Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)
     local best, dist = nil, math.huge
     for _, p in ipairs(Players:GetPlayers()) do
         if p ~= LocalPlayer and p.Character then
-            local hrp = p.Character:FindFirstChild("HumanoidRootPart")
             local head = p.Character:FindFirstChild("Head")
-            if hrp and head then
-                local sp, onScreen = cam:WorldToViewportPoint(head.Position)
-                if onScreen then
-                    local d = (Vector2.new(sp.X, sp.Y) - Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)).Magnitude
+            if head then
+                local sp, on = cam:WorldToViewportPoint(head.Position)
+                if on then
+                    local d = (Vector2.new(sp.X, sp.Y) - center).Magnitude
                     if d < aimFov and d < dist then best = head; dist = d end
                 end
             end
         end
     end
-    if best then cam.CFrame = CFrame.new(cam.CFrame.Position, best.Position) end
+    return best
+end
+
+local function setAim(on)
+    state.aim = on
+    if setAimToggle then setAimToggle(on, true) end
+    log("aim " .. (on and "on" or "off"), on and C.accent2 or C.sub)
+end
+
+RunService.RenderStepped:Connect(function()
+    if fovCircle then
+        fovCircle.Position = Vector2.new(workspace.CurrentCamera.ViewportSize.X/2, workspace.CurrentCamera.ViewportSize.Y/2)
+        fovCircle.Radius = aimFov
+        fovCircle.Visible = state.aim
+    end
+    if not state.aim then return end
+    local target = getAimTarget()
+    if target then
+        local cam = workspace.CurrentCamera
+        cam.CFrame = CFrame.new(cam.CFrame.Position, target.Position)
+    end
 end)
 
 -- === FLY ===
@@ -652,18 +652,24 @@ local misc   = makeTab("Misc", "⚙")
 
 -- COMBAT
 local c1 = section(combat, "Aimbot")
-toggle(c1, "Enable aimbot", false, setAim)
-slider(c1, "FOV", 50, 1000, 500, function(v) aimFov = v end)
+setAimToggle = toggle(c1, "Enable aimbot", false, setAim)
+slider(c1, "FOV", 50, 1000, 300, function(v) aimFov = v end)
 
-local bindCard = section(combat, "Keybind")
-bindRow(bindCard, "Aim toggle key", function() return bindState.keyName end, function(k, name)
-    bindState.key = k
-    bindState.keyName = name
+local bindAimCard = section(combat, "Keybinds")
+local aimBind = {key = Enum.KeyCode.E, name = "E"}
+bindRow(bindAimCard, "Aim toggle key", function() return aimBind.name end, function(k, n)
+    aimBind.key = k; aimBind.name = n
 end)
 
 -- VISUALS
 local v1 = section(visual, "ESP")
-toggle(v1, "Enable ESP (skeleton + lines)", false, setESP)
+setESPToggle = toggle(v1, "Enable ESP (skeleton + lines)", false, setESP)
+local bindEspCard = section(visual, "Keybinds")
+local espBind = {key = Enum.KeyCode.F, name = "F"}
+bindRow(bindEspCard, "ESP toggle key", function() return espBind.name end, function(k, n)
+    espBind.key = k; espBind.name = n
+end)
+
 local v2 = section(visual, "World")
 toggle(v2, "Fullbright", false, function(on)
     local l = game:GetService("Lighting")
@@ -693,20 +699,58 @@ button(x1, "Anti-AFK", antiAFK)
 button(x1, "Rejoin server", rejoin)
 button(x1, "Unload hub", function() gui:Destroy() end, true)
 
--- стартовая вкладка
 tabs["Combat"].btn:Fire("MouseButton1Click")
 
--- ---------- глобальный бинд вне окна ----------
+-- ============================================================
+-- ГЛОБАЛЬНЫЕ БИНДЫ + СВОРАЧИВАНИЕ
+-- ============================================================
+local collapsed = false
+local savedSize = main.Size
+
+local function toggleCollapse()
+    collapsed = not collapsed
+    if collapsed then
+        savedSize = main.Size
+        main.Size = UDim2.new(0, 660, 0, 42)
+        sidebar.Visible = false
+        content.Visible = false
+        statusBar.Visible = false
+    else
+        main.Size = savedSize
+        sidebar.Visible = true
+        content.Visible = true
+        statusBar.Visible = true
+    end
+end
+
 UserInputService.InputBegan:Connect(function(input, gp)
-    if gp then return end
-    if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == bindState.key then
-        setAim(not aimOn)
+    if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+    local k = input.KeyCode
+
+    -- RightCtrl — свернуть/развернуть
+    if k == Enum.KeyCode.RightControl then
+        toggleCollapse()
+        return
+    end
+
+    -- бинд аима
+    if k == aimBind.key then
+        setAim(not state.aim)
+        return
+    end
+
+    -- бинд ESP
+    if k == espBind.key then
+        setESP(not state.esp)
+        if setESPToggle then setESPToggle(state.esp, true) end
+        log("esp " .. (state.esp and "on" or "off"), state.esp and C.accent2 or C.sub)
+        return
     end
 end)
 
--- ESP loop
+-- ESP render loop
 RunService.RenderStepped:Connect(function()
     if state.esp then updateESP() end
 end)
 
-log("Depa HUB loaded")
+log("Depa HUB v2.2 loaded")
