@@ -1,508 +1,135 @@
---[[
-    ⚡ ULTIMATE HUB v4.0 — XENO EDITION ⚡
-    Полностью переписан под Xeno / Delta / Arceus
-    Без CoreGui, без Drawing, без AutomaticCanvasSize
-]]
-
-local Players          = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
-local TweenService     = game:GetService("TweenService")
-local RunService       = game:GetService("RunService")
-local Lighting         = game:GetService("Lighting")
-local VirtualUser      = game:GetService("VirtualUser")
-local TeleportService  = game:GetService("TeleportService")
-
+-- ULTRA SAFE HUB — минимум для теста
+local Players = game:GetService("Players")
 local LP = Players.LocalPlayer
 local PG = LP:WaitForChild("PlayerGui")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
 
--- защита
-if PG:FindFirstChild("UltimateHubXeno") then
-    PG.UltimateHubXeno:Destroy()
-end
+if PG:FindFirstChild("SafeHub") then PG.SafeHub:Destroy() end
 
--- тема
-local C = {
-    bg      = Color3.fromRGB(15, 15, 20),
-    sec     = Color3.fromRGB(22, 22, 30),
-    accent  = Color3.fromRGB(138, 43, 226),
-    accent2 = Color3.fromRGB(75, 0, 130),
-    text    = Color3.fromRGB(240, 240, 250),
-    sub     = Color3.fromRGB(150, 150, 170),
-    danger  = Color3.fromRGB(255, 60, 90),
-    off     = Color3.fromRGB(60, 60, 75),
-    stroke  = Color3.fromRGB(45, 45, 60),
-    ok      = Color3.fromRGB(0, 255, 140),
-}
+local sg = Instance.new("ScreenGui")
+sg.Name = "SafeHub"
+sg.ResetOnSpawn = false
+sg.Parent = PG
 
-local function tw(o, p, t)
-    TweenService:Create(o, TweenInfo.new(t or 0.2, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), p):Play()
-end
-local function corner(p, r)
-    local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 8); c.Parent = p
-end
-local function stroke(p, col, t)
-    local s = Instance.new("UIStroke"); s.Color = col or C.stroke; s.Thickness = t or 1; s.Parent = p
-end
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 520, 0, 360)
+main.Position = UDim2.new(0.5, -260, 0.5, -180)
+main.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.Parent = sg
 
--- ==================== GUI ====================
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "UltimateHubXeno"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.IgnoreGuiInset = true
-ScreenGui.DisplayOrder = 999
-ScreenGui.Parent = PG
+local uiC = Instance.new("UICorner")
+uiC.CornerRadius = UDim.new(0, 10)
+uiC.Parent = main
 
-local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 580, 0, 400)
-Main.Position = UDim2.new(0.5, -290, 0.5, -200)
-Main.BackgroundColor3 = C.bg
-Main.BorderSizePixel = 0
-Main.ClipsDescendants = true
-Main.Parent = ScreenGui
-corner(Main, 14)
-stroke(Main, C.stroke, 1)
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+title.BorderSizePixel = 0
+title.Text = "⚡ ULTIMATE HUB — SAFE MODE"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 14
+title.TextColor3 = Color3.fromRGB(240, 240, 250)
+title.Parent = main
 
-local TopLine = Instance.new("Frame")
-TopLine.Size = UDim2.new(1, 0, 0, 3)
-TopLine.BackgroundColor3 = C.accent
-TopLine.BorderSizePixel = 0
-TopLine.Parent = Main
+local tc = Instance.new("UICorner")
+tc.CornerRadius = UDim.new(0, 10)
+tc.Parent = title
 
--- topbar
-local TopBar = Instance.new("Frame")
-TopBar.Size = UDim2.new(1, 0, 0, 42)
-TopBar.Position = UDim2.new(0, 0, 0, 3)
-TopBar.BackgroundColor3 = C.sec
-TopBar.BorderSizePixel = 0
-TopBar.Parent = Main
+-- простая кнопка закрытия
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 26, 0, 26)
+close.Position = UDim2.new(1, -34, 0, 7)
+close.BackgroundColor3 = Color3.fromRGB(60, 30, 40)
+close.Text = "✕"
+close.TextColor3 = Color3.fromRGB(255, 255, 255)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 14
+close.BorderSizePixel = 0
+close.Parent = main
+local cc = Instance.new("UICorner")
+cc.CornerRadius = UDim.new(0, 6)
+cc.Parent = close
+close.MouseButton1Click:Connect(function() sg:Destroy() end)
 
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -180, 1, 0)
-Title.Position = UDim2.new(0, 16, 0, 0)
-Title.BackgroundTransparency = 1
-Title.Text = "⚡ ULTIMATE HUB  •  XENO EDITION"
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 14
-Title.TextColor3 = C.text
-Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.Parent = TopBar
+-- контейнер кнопок
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(1, -20, 1, -55)
+list.Position = UDim2.new(0, 10, 0, 45)
+list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.ScrollBarThickness = 4
+list.CanvasSize = UDim2.new(0, 0, 0, 1500)
+list.Parent = main
 
-local function topBtn(txt, xOff, col)
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 6)
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = list
+
+local function mkBtn(text, cb)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(0, 26, 0, 26)
-    b.Position = UDim2.new(1, xOff, 0.5, -13)
-    b.BackgroundColor3 = C.bg
-    b.Text = txt
-    b.TextColor3 = col or C.text
+    b.Size = UDim2.new(1, 0, 0, 36)
+    b.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    b.Text = text
     b.Font = Enum.Font.GothamBold
-    b.TextSize = 14
-    b.AutoButtonColor = false
+    b.TextSize = 13
+    b.TextColor3 = Color3.fromRGB(240, 240, 250)
     b.BorderSizePixel = 0
-    b.Parent = TopBar
-    corner(b, 6); stroke(b, C.stroke, 1)
-    b.MouseEnter:Connect(function() tw(b, {BackgroundColor3 = col and col:Lerp(Color3.new(0,0,0),0.7) or C.accent}, 0.15) end)
-    b.MouseLeave:Connect(function() tw(b, {BackgroundColor3 = C.bg}, 0.15) end)
-    return b
-end
-
-local MinBtn = topBtn("—", -42)
-local CloseBtn = topBtn("✕", -12, C.danger)
-
-CloseBtn.MouseButton1Click:Connect(function()
-    tw(Main, {Size = UDim2.new(0, 580, 0, 0)}, 0.2)
-    task.wait(0.25)
-    ScreenGui:Destroy()
-end)
-
-local minimized = false
-local savedSize = UDim2.new(0, 580, 0, 400)
-MinBtn.MouseButton1Click:Connect(function()
-    minimized = not minimized
-    tw(Main, {Size = minimized and UDim2.new(0, 580, 0, 45) or savedSize}, 0.25)
-end)
-
--- drag
-do
-    local dragging, dragInput, dragStart, startPos
-    TopBar.InputBegan:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-            dragging = true; dragStart = i.Position; startPos = Main.Position
-            i.Changed:Connect(function() if i.UserInputState == Enum.UserInputState.End then dragging = false end end)
-        end
-    end)
-    TopBar.InputChanged:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch then dragInput = i end
-    end)
-    UserInputService.InputChanged:Connect(function(i)
-        if i == dragInput and dragging then
-            local d = i.Position - dragStart
-            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-        end
+    b.AutoButtonColor = true
+    b.Parent = list
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 6)
+    c.Parent = b
+    b.MouseButton1Click:Connect(function()
+        local ok, err = pcall(cb)
+        if not ok then warn("[HUB ERROR] "..tostring(err)) end
     end)
 end
 
--- sidebar
-local SideBar = Instance.new("Frame")
-SideBar.Size = UDim2.new(0, 145, 1, -45)
-SideBar.Position = UDim2.new(0, 0, 0, 45)
-SideBar.BackgroundColor3 = C.sec
-SideBar.BorderSizePixel = 0
-SideBar.Parent = Main
-
-local SL = Instance.new("UIListLayout")
-SL.Padding = UDim.new(0, 6); SL.SortOrder = Enum.SortOrder.LayoutOrder; SL.Parent = SideBar
-local SP = Instance.new("UIPadding")
-SP.PaddingTop = UDim.new(0, 10); SP.PaddingLeft = UDim.new(0, 8); SP.PaddingRight = UDim.new(0, 8); SP.Parent = SideBar
-
-local Content = Instance.new("Frame")
-Content.Size = UDim2.new(1, -145, 1, -45)
-Content.Position = UDim2.new(0, 145, 0, 45)
-Content.BackgroundColor3 = C.bg
-Content.BorderSizePixel = 0
-Content.Parent = Main
-
-local ContentScroll = Instance.new("ScrollingFrame")
-ContentScroll.Size = UDim2.new(1, -20, 1, -20)
-ContentScroll.Position = UDim2.new(0, 10, 0, 10)
-ContentScroll.BackgroundTransparency = 1
-ContentScroll.BorderSizePixel = 0
-ContentScroll.ScrollBarThickness = 4
-ContentScroll.ScrollBarImageColor3 = C.accent
-ContentScroll.CanvasSize = UDim2.new(0, 0, 0, 5000)
-ContentScroll.Parent = Content
-
-local CL = Instance.new("UIListLayout")
-CL.Padding = UDim.new(0, 8); CL.SortOrder = Enum.SortOrder.LayoutOrder; CL.Parent = ContentScroll
-
--- вкладки
-local Tabs = {}
-local ActiveTab = nil
-
-local function CreateTab(name, icon)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 0, 34)
-    btn.BackgroundColor3 = C.bg
-    btn.Text = ""
-    btn.AutoButtonColor = false
-    btn.BorderSizePixel = 0
-    btn.Parent = SideBar
-    corner(btn, 6)
-
-    local line = Instance.new("Frame")
-    line.Size = UDim2.new(0, 3, 0.6, 0)
-    line.Position = UDim2.new(0, 0, 0.2, 0)
-    line.BackgroundColor3 = C.accent
-    line.BorderSizePixel = 0
-    line.Visible = false
-    line.Parent = btn
-    corner(line, 2)
-
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -20, 1, 0)
-    label.Position = UDim2.new(0, 14, 0, 0)
-    label.BackgroundTransparency = 1
-    label.Text = (icon and icon.." " or "")..name
-    label.TextColor3 = C.sub
-    label.Font = Enum.Font.GothamMedium
-    label.TextSize = 13
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Parent = btn
-
-    local page = Instance.new("Frame")
-    page.Size = UDim2.new(1, 0, 0, 0)
-    page.BackgroundTransparency = 1
-    page.Visible = false
-    page.Parent = ContentScroll
-    page.AutomaticSize = Enum.AutomaticSize.Y
-    local pl = Instance.new("UIListLayout")
-    pl.Padding = UDim.new(0, 8); pl.SortOrder = Enum.SortOrder.LayoutOrder; pl.Parent = page
-
-    local data = {Button=btn, Page=page, Name=name, Line=line, Label=label}
-    Tabs[name] = data
-
-    local function selectTab()
-        for _, t in pairs(Tabs) do
-            t.Page.Visible = false
-            tw(t.Button, {BackgroundColor3 = C.bg}, 0.15)
-            tw(t.Label, {TextColor3 = C.sub}, 0.15)
-            t.Line.Visible = false
-        end
-        page.Visible = true
-        tw(btn, {BackgroundColor3 = C.accent2}, 0.15)
-        tw(label, {TextColor3 = C.text}, 0.15)
-        line.Visible = true
-        ActiveTab = name
-    end
-
-    btn.MouseButton1Click:Connect(selectTab)
-    if not ActiveTab then selectTab() end
-    return data
-end
-
--- ==================== API ====================
-local API = {}
-
-function API:Section(tab, title)
-    local f = Instance.new("Frame")
-    f.Size = UDim2.new(1, 0, 0, 26)
-    f.BackgroundTransparency = 1
-    f.Parent = Tabs[tab].Page
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, 0, 1, 0)
-    l.BackgroundTransparency = 1
-    l.Text = "▸ "..title:upper()
-    l.Font = Enum.Font.GothamBold
-    l.TextSize = 11
-    l.TextColor3 = C.accent
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = f
-end
-
-function API:Toggle(tab, text, default, cb)
-    local h = Instance.new("Frame")
-    h.Size = UDim2.new(1, 0, 0, 34)
-    h.BackgroundColor3 = C.sec
-    h.BorderSizePixel = 0
-    h.Parent = Tabs[tab].Page
-    corner(h, 6); stroke(h, C.stroke, 1)
-
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, -60, 1, 0)
-    l.Position = UDim2.new(0, 12, 0, 0)
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.Font = Enum.Font.GothamMedium
-    l.TextSize = 13
-    l.TextColor3 = C.text
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = h
-
-    local bg = Instance.new("Frame")
-    bg.Size = UDim2.new(0, 38, 0, 20)
-    bg.Position = UDim2.new(1, -50, 0.5, -10)
-    bg.BackgroundColor3 = default and C.accent or C.off
-    bg.BorderSizePixel = 0
-    bg.Parent = h
-    corner(bg, 10)
-
-    local dot = Instance.new("Frame")
-    dot.Size = UDim2.new(0, 14, 0, 14)
-    dot.Position = default and UDim2.new(1,-17,0.5,-7) or UDim2.new(0,3,0.5,-7)
-    dot.BackgroundColor3 = C.text
-    dot.BorderSizePixel = 0
-    dot.Parent = bg
-    corner(dot, 7)
-
-    local state = default or false
+local function mkToggle(text, cb)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, 0, 1, 0)
-    b.BackgroundTransparency = 1
-    b.Text = ""
-    b.Parent = h
-
+    b.Size = UDim2.new(1, 0, 0, 36)
+    b.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    b.Text = text.."  [OFF]"
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 13
+    b.TextColor3 = Color3.fromRGB(240, 240, 250)
+    b.BorderSizePixel = 0
+    b.Parent = list
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 6)
+    c.Parent = b
+    local state = false
     b.MouseButton1Click:Connect(function()
         state = not state
-        tw(bg, {BackgroundColor3 = state and C.accent or C.off}, 0.2)
-        tw(dot, {Position = state and UDim2.new(1,-17,0.5,-7) or UDim2.new(0,3,0.5,-7)}, 0.2)
-        if cb then pcall(cb, state) end
+        b.Text = text.."  "..(state and "[ON]" or "[OFF]")
+        b.BackgroundColor3 = state and Color3.fromRGB(80, 30, 130) or Color3.fromRGB(35, 35, 45)
+        local ok, err = pcall(cb, state)
+        if not ok then warn("[HUB ERROR] "..tostring(err)) end
     end)
-    if default and cb then pcall(cb, true) end
 end
 
-function API:Button(tab, text, cb)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, 0, 0, 34)
-    b.BackgroundColor3 = C.sec
-    b.Text = ""
-    b.AutoButtonColor = false
-    b.BorderSizePixel = 0
-    b.Parent = Tabs[tab].Page
-    corner(b, 6); stroke(b, C.stroke, 1)
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, 0, 1, 0)
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.Font = Enum.Font.GothamBold
-    l.TextSize = 13
-    l.TextColor3 = C.text
-    l.Parent = b
-    b.MouseEnter:Connect(function() tw(b, {BackgroundColor3 = C.accent2}, 0.15) end)
-    b.MouseLeave:Connect(function() tw(b, {BackgroundColor3 = C.sec}, 0.15) end)
-    b.MouseButton1Click:Connect(function() if cb then pcall(cb) end end)
-end
-
-function API:Slider(tab, text, min, max, default, cb)
-    local h = Instance.new("Frame")
-    h.Size = UDim2.new(1, 0, 0, 52)
-    h.BackgroundColor3 = C.sec
-    h.BorderSizePixel = 0
-    h.Parent = Tabs[tab].Page
-    corner(h, 6); stroke(h, C.stroke, 1)
-
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, -90, 0, 22)
-    l.Position = UDim2.new(0, 12, 0, 4)
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.Font = Enum.Font.GothamMedium
-    l.TextSize = 13
-    l.TextColor3 = C.text
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = h
-
-    local v = Instance.new("TextLabel")
-    v.Size = UDim2.new(0, 70, 0, 22)
-    v.Position = UDim2.new(1, -80, 0, 4)
-    v.BackgroundTransparency = 1
-    v.Text = tostring(default)
-    v.Font = Enum.Font.GothamBold
-    v.TextSize = 12
-    v.TextColor3 = C.accent
-    v.TextXAlignment = Enum.TextXAlignment.Right
-    v.Parent = h
-
-    local bg = Instance.new("Frame")
-    bg.Size = UDim2.new(1, -24, 0, 6)
-    bg.Position = UDim2.new(0, 12, 1, -16)
-    bg.BackgroundColor3 = C.off
-    bg.BorderSizePixel = 0
-    bg.Parent = h
-    corner(bg, 3)
-
-    local fill = Instance.new("Frame")
-    fill.Size = UDim2.new((default-min)/(max-min), 0, 1, 0)
-    fill.BackgroundColor3 = C.accent
-    fill.BorderSizePixel = 0
-    fill.Parent = bg
-    corner(fill, 3)
-
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 1, 0)
-    btn.BackgroundTransparency = 1
-    btn.Text = ""
-    btn.Parent = bg
-
-    local dragging = false
-    local function update(input)
-        local rel = math.clamp((input.Position.X - bg.AbsolutePosition.X) / bg.AbsoluteSize.X, 0, 1)
-        local val = math.floor(min + (max-min)*rel + 0.5)
-        fill.Size = UDim2.new(rel, 0, 1, 0)
-        v.Text = tostring(val)
-        if cb then pcall(cb, val) end
-    end
-
-    btn.InputBegan:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-            dragging = true; update(i)
-        end
-    end)
-    UserInputService.InputEnded:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = false end
-    end)
-    UserInputService.InputChanged:Connect(function(i)
-        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then update(i) end
-    end)
-    if cb then pcall(cb, default) end
-end
-
-function API:Textbox(tab, text, placeholder, cb)
-    local h = Instance.new("Frame")
-    h.Size = UDim2.new(1, 0, 0, 34)
-    h.BackgroundColor3 = C.sec
-    h.BorderSizePixel = 0
-    h.Parent = Tabs[tab].Page
-    corner(h, 6); stroke(h, C.stroke, 1)
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(0.4, 0, 1, 0)
-    l.Position = UDim2.new(0, 12, 0, 0)
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.Font = Enum.Font.GothamMedium
-    l.TextSize = 13
-    l.TextColor3 = C.text
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = h
-    local box = Instance.new("TextBox")
-    box.Size = UDim2.new(0.55, -12, 0, 24)
-    box.Position = UDim2.new(0.45, 0, 0.5, -12)
-    box.BackgroundColor3 = C.bg
-    box.Text = ""
-    box.PlaceholderText = placeholder or "Введите..."
-    box.Font = Enum.Font.GothamMedium
-    box.TextSize = 12
-    box.TextColor3 = C.text
-    box.PlaceholderColor3 = C.sub
-    box.BorderSizePixel = 0
-    box.ClearTextOnFocus = false
-    box.Parent = h
-    corner(box, 4); stroke(box, C.stroke, 1)
-    box.FocusLost:Connect(function() if cb then pcall(cb, box.Text) end end)
-end
-
-function API:Label(tab, text, color)
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, 0, 0, 20)
-    l.BackgroundTransparency = 1
-    l.Text = text
-    l.Font = Enum.Font.GothamMedium
-    l.TextSize = 12
-    l.TextColor3 = color or C.sub
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = Tabs[tab].Page
-end
-
--- ==================== ВКЛАДКИ ====================
-CreateTab("Movement", "🏃")
-CreateTab("Visual", "👁️")
-CreateTab("Misc", "⚙️")
-CreateTab("Player", "👤")
-CreateTab("Info", "ℹ️")
-
--- ==================== MOVEMENT ====================
-API:Section("Movement", "Скорость")
-local State = {Speed = false, SpeedVal = 60}
-
-API:Toggle("Movement", "Ускорение ходьбы", false, function(on)
-    State.Speed = on
-    if on then
-        State.SpeedConn = RunService.Heartbeat:Connect(function()
-            local c = LP.Character
-            local h = c and c:FindFirstChildOfClass("Humanoid")
-            if h then h.WalkSpeed = State.SpeedVal end
-        end)
-    else
-        if State.SpeedConn then State.SpeedConn:Disconnect() end
-        local c = LP.Character
-        local h = c and c:FindFirstChildOfClass("Humanoid")
-        if h then h.WalkSpeed = 16 end
-    end
+-- ФУНКЦИИ
+mkToggle("Ускорение ходьбы (60)", function(on)
+    local h = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+    if h then h.WalkSpeed = on and 60 or 16 end
 end)
 
-API:Slider("Movement", "Скорость ходьбы", 16, 300, 60, function(v)
-    State.SpeedVal = v
-    if State.Speed then
-        local c = LP.Character
-        local h = c and c:FindFirstChildOfClass("Humanoid")
-        if h then h.WalkSpeed = v end
-    end
-end)
-
-API:Toggle("Movement", "Мощный прыжок", false, function(on)
-    local c = LP.Character
-    local h = c and c:FindFirstChildOfClass("Humanoid")
+mkToggle("Мощный прыжок", function(on)
+    local h = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
     if h then
         h.UseJumpPower = true
         h.JumpPower = on and 150 or 50
     end
 end)
 
-API:Section("Movement", "Noclip")
-
-API:Toggle("Movement", "Noclip", false, function(on)
-    State.Noclip = on
-    if State.NoclipConn then State.NoclipConn:Disconnect() end
+mkToggle("Noclip", function(on)
     if on then
-        State.NoclipConn = RunService.Stepped:Connect(function()
+        _G.noclipConn = RunService.Stepped:Connect(function()
             local c = LP.Character
             if c then
                 for _, p in ipairs(c:GetDescendants()) do
@@ -510,196 +137,47 @@ API:Toggle("Movement", "Noclip", false, function(on)
                 end
             end
         end)
+    else
+        if _G.noclipConn then _G.noclipConn:Disconnect() end
     end
 end)
 
-API:Section("Movement", "Действия")
+mkToggle("FullBright", function(on)
+    local L = game:GetService("Lighting")
+    if on then
+        L.Ambient = Color3.fromRGB(255,255,255)
+        L.OutdoorAmbient = Color3.fromRGB(255,255,255)
+        L.Brightness = 2
+    else
+        L.Ambient = Color3.fromRGB(70,70,70)
+        L.OutdoorAmbient = Color3.fromRGB(128,128,128)
+        L.Brightness = 1
+    end
+end)
 
-API:Button("Movement", "Прыжок в воздухе (двойной)", function()
+mkButton = mkBtn
+mkBtn("Прыжок в воздухе", function()
     local c = LP.Character
     local h = c and c:FindFirstChildOfClass("Humanoid")
     local hrp = c and c:FindFirstChild("HumanoidRootPart")
-    if h and hrp and h:GetState() == Enum.HumanoidStateType.Freefall then
+    if h and hrp then
         hrp.Velocity = hrp.Velocity + Vector3.new(0, 60, 0)
     end
 end)
 
-API:Button("Movement", "Teleport вверх на 100", function()
-    local c = LP.Character
-    local hrp = c and c:FindFirstChild("HumanoidRootPart")
-    if hrp then hrp.CFrame = hrp.CFrame + Vector3.new(0, 100, 0) end
+mkBtn("Rejoin", function()
+    game:GetService("TeleportService"):Teleport(game.PlaceId, LP)
 end)
 
--- ==================== VISUAL ====================
-API:Section("Visual", "Освещение")
-
-API:Toggle("Visual", "FullBright", false, function(on)
-    if on then
-        Lighting.Ambient = Color3.fromRGB(255,255,255)
-        Lighting.OutdoorAmbient = Color3.fromRGB(255,255,255)
-        Lighting.Brightness = 2
-        Lighting.ClockTime = 14
-        Lighting.FogEnd = 100000
-    else
-        Lighting.Ambient = Color3.fromRGB(70,70,70)
-        Lighting.OutdoorAmbient = Color3.fromRGB(128,128,128)
-        Lighting.Brightness = 1
-        Lighting.FogEnd = 100000
-    end
+mkBtn("Respawn", function()
+    if LP.Character then LP.Character:BreakJoints() end
 end)
 
-API:Button("Visual", "Убрать туман", function()
-    Lighting.FogEnd = 100000
-    Lighting.FogStart = 0
-end)
-
-API:Button("Visual", "Сбросить освещение", function()
-    Lighting.Ambient = Color3.fromRGB(70,70,70)
-    Lighting.OutdoorAmbient = Color3.fromRGB(128,128,128)
-    Lighting.Brightness = 1
-    Lighting.ClockTime = 14
-end)
-
-API:Section("Visual", "Камера")
-
-API:Slider("Visual", "FOV камеры", 40, 120, 70, function(v)
-    if workspace.CurrentCamera then workspace.CurrentCamera.FieldOfView = v end
-end)
-
--- ==================== MISC ====================
-API:Section("Misc", "Сервис")
-
-API:Toggle("Misc", "Anti-AFK", false, function(on)
-    State.AntiAFK = on
-    if State.AntiAFKConn then State.AntiAFKConn:Disconnect() end
-    if on then
-        State.AntiAFKConn = LP.Idled:Connect(function()
-            VirtualUser:CaptureController()
-            VirtualUser:ClickButton2(Vector2.new())
-        end)
-    end
-end)
-
-API:Button("Misc", "Rejoin (перезайти)", function()
-    TeleportService:Teleport(game.PlaceId, LP)
-end)
-
-API:Button("Misc", "Server Hop", function()
-    local HS = game:GetService("HttpService")
-    local ok, data = pcall(function()
-        return HS:JSONDecode(game:HttpGet("https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"))
+mkBtn("Anti-AFK (вкл)", function()
+    LP.Idled:Connect(function()
+        game:GetService("VirtualUser"):CaptureController()
+        game:GetService("VirtualUser"):ClickButton2(Vector2.new())
     end)
-    if ok and data and data.data then
-        for _, s in ipairs(data.data) do
-            if s.playing < s.maxPlayers and s.id ~= game.JobId then
-                TeleportService:TeleportToPlaceInstance(game.PlaceId, s.id, LP)
-                return
-            end
-        end
-    end
 end)
 
-API:Section("Misc", "Чат")
-API:Textbox("Misc", "Сообщение", "Текст...", function(txt)
-    if txt ~= "" then
-        game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(txt, "All")
-    end
-end)
-
--- ==================== PLAYER ====================
-API:Section("Player", "Информация")
-
-local function stat(parent, label, value)
-    local f = Instance.new("Frame")
-    f.Size = UDim2.new(1, 0, 0, 30)
-    f.BackgroundColor3 = C.sec
-    f.BorderSizePixel = 0
-    f.Parent = parent
-    corner(f, 6); stroke(f, C.stroke, 1)
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(0.5, -8, 1, 0)
-    l.Position = UDim2.new(0, 10, 0, 0)
-    l.BackgroundTransparency = 1
-    l.Text = label
-    l.Font = Enum.Font.GothamMedium
-    l.TextSize = 12
-    l.TextColor3 = C.sub
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = f
-    local v = Instance.new("TextLabel")
-    v.Size = UDim2.new(0.5, -8, 1, 0)
-    v.Position = UDim2.new(0.5, 0, 0, 0)
-    v.BackgroundTransparency = 1
-    v.Text = value
-    v.Font = Enum.Font.GothamBold
-    v.TextSize = 12
-    v.TextColor3 = C.text
-    v.TextXAlignment = Enum.TextXAlignment.Right
-    v.Parent = f
-    return v
-end
-
-stat(Tabs["Player"].Page, "Никнейм", LP.Name)
-stat(Tabs["Player"].Page, "Display", LP.DisplayName)
-stat(Tabs["Player"].Page, "UserID", tostring(LP.UserId))
-local pCount = stat(Tabs["Player"].Page, "Игроков", #Players:GetPlayers().."/"..Players.MaxPlayers)
-
-Players.PlayerAdded:Connect(function() pCount.Text = #Players:GetPlayers().."/"..Players.MaxPlayers end)
-Players.PlayerRemoving:Connect(function()
-    task.wait(0.1)
-    pCount.Text = #Players:GetPlayers().."/"..Players.MaxPlayers
-end)
-
-API:Section("Player", "Действия")
-API:Button("Player", "Скопировать ник", function()
-    if setclipboard then setclipboard(LP.Name) end
-end)
-API:Button("Player", "Respawn (переродиться)", function()
-    local c = LP.Character
-    if c then c:BreakJoints() end
-end)
-API:Button("Player", "Снять все эффекты", function()
-    for _, v in ipairs(LP.Character:GetChildren()) do
-        if v:IsA("ForceField") or v:IsA("Highlight") then v:Destroy() end
-    end
-end)
-
--- ==================== INFO ====================
-API:Section("Info", "О скрипте")
-API:Label("Info", "⚡ ULTIMATE HUB v4.0", C.accent)
-API:Label("Info", "XENO EDITION")
-API:Label("Info", "")
-API:Label("Info", "Безопасный хаб для Xeno/Delta/Arceus.")
-API:Label("Info", "Не ломает игру, не крашит инжектор.")
-API:Label("Info", "")
-API:Label("Info", "• Movement — скорость, прыжок, noclip")
-API:Label("Info", "• Visual — яркость, FOV")
-API:Label("Info", "• Misc — Anti-AFK, rejoin, server hop, чат")
-API:Label("Info", "• Player — инфо и действия")
-API:Label("Info", "")
-API:Label("Info", "Используй с умом.", C.danger)
-
--- ==================== УВЕДОМЛЕНИЕ ====================
-local notif = Instance.new("Frame")
-notif.Size = UDim2.new(0, 280, 0, 45)
-notif.Position = UDim2.new(1, -300, 0, 20)
-notif.BackgroundColor3 = C.sec
-notif.BorderSizePixel = 0
-notif.Parent = ScreenGui
-corner(notif, 8); stroke(notif, C.accent, 1)
-local nl = Instance.new("TextLabel")
-nl.Size = UDim2.new(1, -20, 1, 0)
-nl.Position = UDim2.new(0, 12, 0, 0)
-nl.BackgroundTransparency = 1
-nl.Text = "⚡ Ultimate Hub загружен!"
-nl.Font = Enum.Font.GothamBold
-nl.TextSize = 13
-nl.TextColor3 = C.text
-nl.TextXAlignment = Enum.TextXAlignment.Left
-nl.Parent = notif
-task.wait(3)
-tw(notif, {Position = UDim2.new(1, 20, 0, 20)}, 0.4)
-task.wait(0.5)
-notif:Destroy()
-
-print("[Ultimate Hub v4.0] Загружен успешно!")
+print("[SAFE HUB] Загружен!")
