@@ -1,0 +1,160 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local GoalEvent = Remotes:WaitForChild("goalEvent")
+local ScoreEffects = ReplicatedStorage:WaitForChild("ScoreEffects")
+local Assets = ScoreEffects:WaitForChild("Assets")
+local StarBombFolder = Assets:WaitForChild("Star Bomb"):WaitForChild("Star Bomb")
+
+local activeEffect = nil
+local effectConnection = nil
+local isPlaying = false
+local partsData = {}
+local exploded = false
+
+local function PlayStarBomb()
+    if isPlaying then return end
+    isPlaying = true
+    exploded = false
+    
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then 
+        isPlaying = false
+        return 
+    end
+
+    if activeEffect then activeEffect:Destroy() end
+    if effectConnection then effectConnection:Disconnect() end
+
+    local cloned = StarBombFolder:Clone()
+    cloned.Parent = workspace
+    
+    activeEffect = cloned
+    partsData = {}
+    
+    local chargeSound = cloned:FindFirstChild("charge")
+    local impactSound = cloned:FindFirstChild("impact")
+    
+    if chargeSound then chargeSound:Play() end
+
+    local totalParts = 0
+    for _, desc in ipairs(activeEffect:GetDescendants()) do
+        if desc:IsA("BasePart") then totalParts = totalParts + 1 end
+    end
+
+    local partIndex = 0
+
+    for _, descendant in ipairs(activeEffect:GetDescendants()) do
+        if descendant:IsA("BasePart") then
+            descendant.Size = descendant.Size * 0.04
+            partIndex = partIndex + 1
+            
+            for _, child in ipairs(descendant:GetChildren()) do
+                if child:IsA("Beam") then child.Enabled = false end
+            end
+            
+            local angle = (360 / totalParts) * partIndex
+            
+            table.insert(partsData, {
+                part = descendant,
+                startRadius = 20,
+                angle = angle,
+                spinSpeed = 5 + math.random(0, 5)
+            })
+        elseif descendant:IsA("ParticleEmitter") then
+            descendant.Size = NumberSequence.new(descendant.Size.Keypoints[1].Value * 0.1)
+        end
+    end
+
+    local startTime = tick()
+    local duration = 2.0 
+    
+    effectConnection = RunService.RenderStepped:Connect(function()
+        if not activeEffect or not activeEffect.Parent then
+            if effectConnection then effectConnection:Disconnect() end
+            return
+        end
+        
+        local currentChar = LocalPlayer.Character
+        local currentRoot = currentChar and currentChar:FindFirstChild("HumanoidRootPart")
+        if not currentRoot then return end
+        
+        local elapsed = tick() - startTime
+        
+        if not exploded then
+            local progress = math.min(elapsed / duration, 1)
+            local currentRadius = (1 - progress) * 20 
+            local currentHeight = progress * 25
+            
+            for _, data in ipairs(partsData) do
+                if data.part and data.part.Parent then
+                    local currentAngle = math.rad(data.angle + elapsed * data.spinSpeed * 100)
+                    
+                    local orbitX = math.cos(currentAngle) * currentRadius
+                    local orbitZ = math.sin(currentAngle) * currentRadius
+                    
+                    local targetCFrame = CFrame.new(orbitX, currentHeight, orbitZ)
+                    data.part.CFrame = currentRoot.CFrame * targetCFrame 
+                end
+            end
+            
+            if progress >= 1 then
+                exploded = true
+                if impactSound then impactSound:Play() end
+                
+                for _, data in ipairs(partsData) do
+                    if data.part and data.part.Parent then
+                        data.part.Anchored = false 
+                        data.part.CanCollide = false
+                        
+                        local randomDir = Vector3.new(
+                            math.random(-10, 10), 
+                            math.random(5, 15), 
+                            math.random(-10, 10)
+                        ).Unit
+                        
+                        data.part.AssemblyLinearVelocity = randomDir * 100 
+                        
+                        for _, p in ipairs(data.part:GetDescendants()) do
+                            if p:IsA("ParticleEmitter") then
+                                p:Emit(15)
+                            end
+                        end
+                        
+                        Debris:AddItem(data.part, 1.5)
+                    end
+                end
+                
+                if effectConnection then effectConnection:Disconnect() end
+                
+                task.delay(2, function()
+                    if activeEffect then activeEffect:Destroy() end
+                    activeEffect = nil
+                    partsData = {}
+                    isPlaying = false
+                end)
+            end
+        end
+    end)
+end
+
+-- ГЛАВНАЯ ПРОВЕРКА: забил ли ИМЕННО ТЫ
+GoalEvent.OnClientEvent:Connect(function(...)
+    local args = {...}
+    local scorer = args[1] -- Первый аргумент — игрок, который забил
+    
+    -- Проверяем, что это именно мы
+    if scorer == LocalPlayer then
+        print("[Hoopz SkinChanger] Твой гол! Запускаю эффект.")
+        PlayStarBomb()
+    else
+        print("[Hoopz SkinChanger] Гол соперника (" .. tostring(scorer) .. "). Пропускаю.")
+    end
+end)
+
+print("[Hoopz SkinChanger] Скрипт готов. Жду ТВОЙ гол.")
