@@ -1,0 +1,388 @@
+-- HOOPZ V46 (АИМ + АВТО-ЗАПУСК WISTFUL)
+-- При загрузке скрипта автоматически включается эффект Wistful (буквы над кольцом).
+-- Аим работает как в V45.
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local VirtualUser = game:GetService("VirtualUser")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+
+local Config = {
+    AimEnabled = false,
+    AutoShootOnJump = true,
+    MaxDistance = 250,
+    BaseLift = 25,
+    DistanceMultiplier = 1.0,
+    ShootDelay = 0.05,
+    DisableAfterShot = true,
+    TurnOffDelay = 0.5,
+    Cooldown = 1.0,
+}
+
+local lastShootTime = 0
+
+-- ================= ПРЕМИУМ МЕНЮ (РОЗОВОЕ) =================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "6XDHUB"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game:GetService("CoreGui")
+
+local TopButton = Instance.new("TextButton")
+TopButton.Name = "TopButton"
+TopButton.Size = UDim2.new(0, 140, 0, 35)
+TopButton.Position = UDim2.new(0.5, -70, 0, 10)
+TopButton.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+TopButton.BackgroundTransparency = 0.1
+TopButton.Text = "6XD HUB"
+TopButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+TopButton.Font = Enum.Font.GothamBlack
+TopButton.TextSize = 16
+TopButton.Parent = ScreenGui
+Instance.new("UICorner", TopButton).CornerRadius = UDim.new(0, 8)
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 280, 0, 220)
+MainFrame.Position = UDim2.new(0.5, -140, 0.15, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+MainFrame.BackgroundTransparency = 0.3
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+
+local MainGradient = Instance.new("UIGradient")
+MainGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 105, 180)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 50, 120))
+}
+MainGradient.Rotation = 45
+MainGradient.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -20, 0, 40)
+Title.Position = UDim2.new(0, 10, 0, 5)
+Title.BackgroundTransparency = 1
+Title.Text = "⚡ 6XD HUB | HOOPZ"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = MainFrame
+
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(1, -20, 0, 40)
+ToggleBtn.Position = UDim2.new(0, 10, 0, 55)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+ToggleBtn.Text = "❌ AIM: OFF"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.GothamSemibold
+ToggleBtn.TextSize = 14
+ToggleBtn.Parent = MainFrame
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 6)
+
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(1, -20, 0, 60)
+Status.Position = UDim2.new(0, 10, 0, 105)
+Status.BackgroundTransparency = 1
+Status.Text = "Status: Waiting"
+Status.TextColor3 = Color3.fromRGB(255, 200, 220)
+Status.Font = Enum.Font.Gotham
+Status.TextSize = 12
+Status.TextWrapped = true
+Status.Parent = MainFrame
+
+local Info = Instance.new("TextLabel")
+Info.Size = UDim2.new(1, -20, 0, 40)
+Info.Position = UDim2.new(0, 10, 0, 160)
+Info.BackgroundTransparency = 1
+Info.Text = "Jump = Auto-Shoot | X = Toggle"
+Info.TextColor3 = Color3.fromRGB(255, 180, 200)
+Info.Font = Enum.Font.Gotham
+Info.TextSize = 10
+Info.TextXAlignment = Enum.TextXAlignment.Left
+Info.Parent = MainFrame
+
+-- ================= ЛОГИКА АИМА =================
+local function GetGoal()
+    local closest, shortest = nil, math.huge
+    local char = LocalPlayer.Character
+    if not char then return nil end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return nil end
+
+    local practice = Workspace:FindFirstChild("PracticeArea")
+    if practice then
+        local hitboxes = practice:FindFirstChild("Hitboxes")
+        if hitboxes then
+            local rim = hitboxes:FindFirstChild("Rim")
+            if rim and rim:IsA("BasePart") then
+                local dist = (root.Position - rim.Position).Magnitude
+                if dist <= Config.MaxDistance then return rim, dist end
+            end
+        end
+    end
+
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") then
+            local name = obj.Name:lower()
+            if name:find("basketball hoop") or name:find("swish") or name == "rim" then
+                local dist = (root.Position - obj.Position).Magnitude
+                if dist <= Config.MaxDistance and dist < shortest then
+                    shortest = dist
+                    closest = obj
+                end
+            end
+        end
+    end
+    return closest, shortest
+end
+
+local function PerformShoot()
+    local success = pcall(function()
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton1(Vector2.new(0,0), Enum.UserInputType.MouseButton1)
+    end)
+    
+    if not success then
+        pcall(function() mouse1click() end)
+    end
+    
+    print("[V46] Auto-Shoot! (Click)")
+end
+
+local function SetAimState(state)
+    Config.AimEnabled = state
+    if state then
+        TweenService:Create(ToggleBtn, TweenInfo.new(0.3), {BackgroundColor3 = Color3.fromRGB(50, 200, 50)}):Play()
+        ToggleBtn.Text = "✅ AIM: ON"
+        Status.Text = "Status: ACTIVE (Auto-Shoot on Jump)"
+        Status.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        TweenService:Create(ToggleBtn, TweenInfo.new(0.3), {BackgroundColor3 = Color3.fromRGB(255, 50, 50)}):Play()
+        ToggleBtn.Text = "❌ AIM: OFF"
+        Status.Text = "Status: DISABLED"
+        Status.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end
+
+-- Наведение камеры
+RunService.RenderStepped:Connect(function()
+    if not Config.AimEnabled then return end
+
+    local goal, dist = GetGoal()
+    if not goal then return end
+
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local arcHeight = Config.BaseLift + (dist * Config.DistanceMultiplier)
+    local targetPos = goal.Position + Vector3.new(0, arcHeight, 0)
+    Camera.CFrame = CFrame.new(Camera.CFrame.Position, targetPos)
+end)
+
+-- ПЕРЕКЛЮЧАТЕЛЬ МЕНЮ
+TopButton.MouseButton1Click:Connect(function()
+    local isVisible = not MainFrame.Visible
+    MainFrame.Visible = isVisible
+    
+    if isVisible then
+        MainFrame.Size = UDim2.new(0, 280, 0, 0)
+        MainFrame.BackgroundTransparency = 1
+        TweenService:Create(MainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, 280, 0, 220),
+            BackgroundTransparency = 0.3
+        }):Play()
+    else
+        TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {
+            Size = UDim2.new(0, 280, 0, 0),
+            BackgroundTransparency = 1
+        }):Play()
+    end
+end)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    SetAimState(not Config.AimEnabled)
+end)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.X then
+        SetAimState(not Config.AimEnabled)
+    end
+end)
+
+-- АВТОШУТ НА ПРОБЕЛ
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.Space and Config.AutoShootOnJump then
+        if tick() - lastShootTime < Config.Cooldown then
+            return
+        end
+        
+        SetAimState(true)
+        task.wait(Config.ShootDelay)
+        PerformShoot()
+        
+        if Config.DisableAfterShot then
+            task.wait(Config.TurnOffDelay)
+            SetAimState(false)
+        end
+        
+        lastShootTime = tick()
+    end
+end)
+
+-- ================= АВТО-ЗАПУСК WISTFUL =================
+-- Этот код взят из скрипта, который ты скинул. Он запускается сразу.
+
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local GoalEvent = Remotes:WaitForChild("goalEvent")
+local Assets = ReplicatedStorage:WaitForChild("ScoreEffects"):WaitForChild("Assets")
+local WistfulFolder = Assets:WaitForChild("Staff_wistfulmick"):WaitForChild("Text")
+
+local activeEffect = nil
+local effectConnection = nil
+local isPlaying = false
+
+local function PlayWistful()
+    if isPlaying then return end
+    isPlaying = true
+
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then isPlaying = false return end
+
+    if activeEffect then activeEffect:Destroy() end
+    if effectConnection then effectConnection:Disconnect() end
+
+    local rim = nil
+    local ball = workspace:FindFirstChild("Ball") or workspace:FindFirstChild("Basketball")
+    local shortestDist = math.huge
+
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj.Name == "Rim" and obj:IsA("BasePart") then
+            local dist = 0
+            if ball and ball:IsA("BasePart") then
+                dist = (ball.Position - obj.Position).Magnitude
+            else
+                dist = (root.Position - obj.Position).Magnitude
+            end
+            if dist < shortestDist then
+                shortestDist = dist
+                rim = obj
+            end
+        end
+    end
+
+    local targetPos
+    if rim then
+        targetPos = rim.Position + Vector3.new(0, 4, 0)
+    else
+        targetPos = root.Position + Vector3.new(0, 12, 0)
+    end
+
+    local cloned = Instance.new("Folder")
+    cloned.Name = "Wistful_Letters"
+    cloned.Parent = workspace
+    activeEffect = cloned
+
+    local letters = {}
+    local finalSound = nil
+    local finalTransition = nil
+
+    for _, child in ipairs(WistfulFolder:GetChildren()) do
+        if child:IsA("MeshPart") and tonumber(child.Name) then
+            local letterClone = child:Clone()
+            letterClone.Anchored = true
+            letterClone.CanCollide = false
+            letterClone.Transparency = 1
+            letterClone.Parent = cloned
+
+            for _, desc in ipairs(letterClone:GetDescendants()) do
+                if desc:IsA("ParticleEmitter") then desc.Enabled = false end
+            end
+
+            local sfx = letterClone:FindFirstChild("SFX")
+            table.insert(letters, {part = letterClone, sound = sfx, name = tonumber(child.Name)})
+        elseif child.Name == "SoundPart" then
+            finalSound = child:FindFirstChild("SFX")
+            finalTransition = child:FindFirstChild("Transition")
+        end
+    end
+
+    table.sort(letters, function(a, b) return a.name < b.name end)
+
+    local startTime = tick()
+    local duration = 1.5 
+    local timePerLetter = duration / math.max(#letters, 1)
+
+    local baseCFrame = CFrame.new(targetPos) 
+    if rim then
+        baseCFrame = CFrame.new(targetPos) * (rim.CFrame - rim.CFrame.Position)
+    end
+
+    effectConnection = RunService.RenderStepped:Connect(function()
+        if not activeEffect or not activeEffect.Parent then
+            if effectConnection then effectConnection:Disconnect() end
+            return
+        end
+
+        local elapsed = tick() - startTime
+        local progress = math.min(elapsed / duration, 1)
+
+        for i, data in ipairs(letters) do
+            if data.part and data.part.Parent then
+                local xOffset = (i - (#letters / 2)) * 5 
+
+                data.part.CFrame = baseCFrame * CFrame.new(xOffset, 0, 3) * CFrame.Angles(math.rad(90), math.rad(180), 0)
+
+                if elapsed >= (i - 1) * timePerLetter then
+                    data.part.Transparency = 0
+
+                    if data.sound and data.sound:IsA("Sound") and not data.sound.IsPlaying then
+                        data.sound:Play()
+                    end
+
+                    for _, desc in ipairs(data.part:GetDescendants()) do
+                        if desc:IsA("ParticleEmitter") and not desc.Enabled then
+                            desc.Enabled = true
+                            desc:Emit(5)
+                        end
+                    end
+                end
+            end
+        end
+
+        if progress >= 1 then
+            if finalSound and finalSound:IsA("Sound") then finalSound:Play() end
+            if finalTransition and finalTransition:IsA("Sound") then finalTransition:Play() end
+
+            if effectConnection then effectConnection:Disconnect() end
+            task.delay(1.5, function()
+                if activeEffect then activeEffect:Destroy() end
+                activeEffect = nil
+                isPlaying = false
+            end)
+        end
+    end)
+end
+
+GoalEvent.OnClientEvent:Connect(function(...)
+    local args = {...}
+    if args[1] == LocalPlayer then
+        PlayWistful()
+    end
+end)
+
+-- ================= КОНЕЦ WISTFUL =================
+
+print("[V46] 6XD HUB + WISTFUL loaded. Auto-shoot on jump.")
