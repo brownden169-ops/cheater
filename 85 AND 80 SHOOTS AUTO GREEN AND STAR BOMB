@@ -1,0 +1,438 @@
+-- HOOPZ V61 (ENGLISH DISTANCE + NO HIT TEXT)
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local VirtualUser = game:GetService("VirtualUser")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Debris = game:GetService("Debris")
+local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+
+local Config = {
+    AimEnabled = false,
+    AutoShootOnJump = true,
+    MaxDistance = 250,
+    ArcHeight = 65,
+    ShootDelay = 0.25,
+    DisableAfterShot = true,
+    TurnOffDelay = 1.0,
+    CameraLockTime = 0.5,
+    Cooldown = 1.0,
+}
+
+local lastShootTime = 0
+local cameraLocked = false
+local cameraLockStart = 0
+local lockedTargetPos = nil
+
+-- ================= МЕНЮ =================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "6XDHUB"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game:GetService("CoreGui")
+
+local TopButton = Instance.new("TextButton")
+TopButton.Name = "TopButton"
+TopButton.Size = UDim2.new(0, 140, 0, 35)
+TopButton.Position = UDim2.new(0.5, -70, 0, 10)
+TopButton.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+TopButton.BackgroundTransparency = 0.1
+TopButton.Text = "6XD HUB"
+TopButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+TopButton.Font = Enum.Font.GothamBlack
+TopButton.TextSize = 16
+TopButton.Parent = ScreenGui
+Instance.new("UICorner", TopButton).CornerRadius = UDim.new(0, 8)
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 280, 0, 220)
+MainFrame.Position = UDim2.new(0.5, -140, 0.15, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+MainFrame.BackgroundTransparency = 0.3
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+
+local MainGradient = Instance.new("UIGradient")
+MainGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 105, 180)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 50, 120))
+}
+MainGradient.Rotation = 45
+MainGradient.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -20, 0, 40)
+Title.Position = UDim2.new(0, 10, 0, 5)
+Title.BackgroundTransparency = 1
+Title.Text = "⚡ 6XD HUB | HOOPZ"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = MainFrame
+
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(1, -20, 0, 40)
+ToggleBtn.Position = UDim2.new(0, 10, 0, 55)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+ToggleBtn.Text = "❌ AIM: OFF"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.GothamSemibold
+ToggleBtn.TextSize = 14
+ToggleBtn.Parent = MainFrame
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 6)
+
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(1, -20, 0, 40)
+Status.Position = UDim2.new(0, 10, 0, 105)
+Status.BackgroundTransparency = 1
+Status.Text = "Status: Waiting"
+Status.TextColor3 = Color3.fromRGB(255, 200, 220)
+Status.Font = Enum.Font.Gotham
+Status.TextSize = 12
+Status.TextWrapped = true
+Status.Parent = MainFrame
+
+local Info = Instance.new("TextLabel")
+Info.Size = UDim2.new(1, -20, 0, 40)
+Info.Position = UDim2.new(0, 10, 0, 150)
+Info.BackgroundTransparency = 1
+Info.Text = "Jump = Auto-Shoot | X = Toggle"
+Info.TextColor3 = Color3.fromRGB(255, 180, 200)
+Info.Font = Enum.Font.Gotham
+Info.TextSize = 10
+Info.TextXAlignment = Enum.TextXAlignment.Left
+Info.Parent = MainFrame
+
+-- ================= ДАЛЬНОМЕР (АНГЛИЙСКИЙ) =================
+local MeterGui = Instance.new("ScreenGui")
+MeterGui.Name = "DistanceMeter"
+MeterGui.ResetOnSpawn = false
+MeterGui.Parent = game:GetService("CoreGui")
+
+local DistanceLabel = Instance.new("TextLabel")
+DistanceLabel.Size = UDim2.new(0, 400, 0, 40)
+DistanceLabel.Position = UDim2.new(0.5, -200, 0.80, 0)
+DistanceLabel.BackgroundTransparency = 1
+DistanceLabel.Text = "Distance: --"
+DistanceLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+DistanceLabel.Font = Enum.Font.GothamBlack
+DistanceLabel.TextSize = 24
+DistanceLabel.Parent = MeterGui
+
+-- Убрали HitLabel (ЗАЛЕТИТ/НЕ ЗАЛЕТИТ)
+
+-- ================= ЛОГИКА =================
+local function GetGoal()
+    local closest, shortest = nil, math.huge
+    local char = LocalPlayer.Character
+    if not char then return nil end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return nil end
+
+    local practice = Workspace:FindFirstChild("PracticeArea")
+    if practice then
+        local hitboxes = practice:FindFirstChild("Hitboxes")
+        if hitboxes then
+            local rim = hitboxes:FindFirstChild("Rim")
+            if rim and rim:IsA("BasePart") then
+                local dist = (root.Position - rim.Position).Magnitude
+                if dist <= Config.MaxDistance then return rim, dist end
+            end
+        end
+    end
+
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        if obj:IsA("BasePart") then
+            local name = obj.Name:lower()
+            if name:find("basketball hoop") or name:find("swish") or name == "rim" then
+                local dist = (root.Position - obj.Position).Magnitude
+                if dist <= Config.MaxDistance and dist < shortest then
+                    shortest = dist
+                    closest = obj
+                end
+            end
+        end
+    end
+    return closest, shortest
+end
+
+local function PerformShoot()
+    local success = pcall(function()
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton1(Vector2.new(0,0), Enum.UserInputType.MouseButton1)
+    end)
+    
+    if not success then
+        pcall(function() mouse1click() end)
+    end
+    print("[V61] Auto-Shoot! Camera lock: " .. Config.CameraLockTime .. "s")
+end
+
+local function SetAimState(state)
+    Config.AimEnabled = state
+    if state then
+        TweenService:Create(ToggleBtn, TweenInfo.new(0.3), {BackgroundColor3 = Color3.fromRGB(50, 200, 50)}):Play()
+        ToggleBtn.Text = "✅ AIM: ON"
+        Status.Text = "Status: ACTIVE"
+        Status.TextColor3 = Color3.fromRGB(100, 255, 100)
+    else
+        TweenService:Create(ToggleBtn, TweenInfo.new(0.3), {BackgroundColor3 = Color3.fromRGB(255, 50, 50)}):Play()
+        ToggleBtn.Text = "❌ AIM: OFF"
+        Status.Text = "Status: DISABLED"
+        Status.TextColor3 = Color3.fromRGB(255, 100, 100)
+    end
+end
+
+-- НАВЕДЕНИЕ КАМЕРЫ (С УДЕРЖАНИЕМ)
+RunService.RenderStepped:Connect(function()
+    local goal, dist = GetGoal()
+    
+    if goal and dist then
+        DistanceLabel.Text = "Distance: " .. math.floor(dist) .. " studs"
+    else
+        DistanceLabel.Text = "Distance: --"
+    end
+
+    -- ЛОГИКА БЛОКИРОВКИ КАМЕРЫ
+    if cameraLocked then
+        if tick() - cameraLockStart > Config.CameraLockTime then
+            cameraLocked = false
+            lockedTargetPos = nil
+            if Config.DisableAfterShot then
+                SetAimState(false)
+            end
+        else
+            if lockedTargetPos then
+                Camera.CFrame = CFrame.new(Camera.CFrame.Position, lockedTargetPos)
+            end
+            return
+        end
+    end
+
+    if not Config.AimEnabled then return end
+    if not goal then return end
+
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+
+    local targetPos = goal.Position + Vector3.new(0, Config.ArcHeight, 0)
+    Camera.CFrame = CFrame.new(Camera.CFrame.Position, targetPos)
+end)
+
+-- ПЕРЕКЛЮЧАТЕЛЬ МЕНЮ
+TopButton.MouseButton1Click:Connect(function()
+    local isVisible = not MainFrame.Visible
+    MainFrame.Visible = isVisible
+    
+    if isVisible then
+        MainFrame.Size = UDim2.new(0, 280, 0, 0)
+        MainFrame.BackgroundTransparency = 1
+        TweenService:Create(MainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, 280, 0, 220),
+            BackgroundTransparency = 0.3
+        }):Play()
+    else
+        TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {
+            Size = UDim2.new(0, 280, 0, 0),
+            BackgroundTransparency = 1
+        }):Play()
+    end
+end)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    SetAimState(not Config.AimEnabled)
+end)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.X then
+        SetAimState(not Config.AimEnabled)
+    end
+end)
+
+-- АВТОШУТ НА ПРОБЕЛ
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.Space and Config.AutoShootOnJump then
+        if tick() - lastShootTime < Config.Cooldown then return end
+        
+        SetAimState(true)
+        
+        local goal, dist = GetGoal()
+        if goal then
+            local char = LocalPlayer.Character
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+            if root then
+                local targetPos = goal.Position + Vector3.new(0, Config.ArcHeight, 0)
+                Camera.CFrame = CFrame.new(Camera.CFrame.Position, targetPos)
+                cameraLocked = true
+                cameraLockStart = tick()
+                lockedTargetPos = targetPos
+            end
+        end
+        
+        task.wait(Config.ShootDelay)
+        PerformShoot()
+        
+        lastShootTime = tick()
+    end
+end)
+
+-- ================= АВТО-ЗАПУСК STAR BOMB =================
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local GoalEvent = Remotes:WaitForChild("goalEvent")
+local ScoreEffects = ReplicatedStorage:WaitForChild("ScoreEffects")
+local Assets = ScoreEffects:WaitForChild("Assets")
+local StarBombFolder = Assets:WaitForChild("Star Bomb"):WaitForChild("Star Bomb")
+
+local activeEffect = nil
+local effectConnection = nil
+local isPlaying = false
+local partsData = {}
+local exploded = false
+
+local function PlayStarBomb()
+    if isPlaying then return end
+    isPlaying = true
+    exploded = false
+
+    local char = LocalPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then 
+        isPlaying = false
+        return 
+    end
+
+    if activeEffect then activeEffect:Destroy() end
+    if effectConnection then effectConnection:Disconnect() end
+
+    local cloned = StarBombFolder:Clone()
+    cloned.Parent = workspace
+
+    activeEffect = cloned
+    partsData = {}
+
+    local chargeSound = cloned:FindFirstChild("charge")
+    local impactSound = cloned:FindFirstChild("impact")
+
+    if chargeSound then chargeSound:Play() end
+
+    local totalParts = 0
+    for _, desc in ipairs(activeEffect:GetDescendants()) do
+        if desc:IsA("BasePart") then totalParts = totalParts + 1 end
+    end
+
+    local partIndex = 0
+
+    for _, descendant in ipairs(activeEffect:GetDescendants()) do
+        if descendant:IsA("BasePart") then
+            descendant.Size = descendant.Size * 0.04
+            partIndex = partIndex + 1
+
+            for _, child in ipairs(descendant:GetChildren()) do
+                if child:IsA("Beam") then child.Enabled = false end
+            end
+
+            local angle = (360 / totalParts) * partIndex
+
+            table.insert(partsData, {
+                part = descendant,
+                startRadius = 20,
+                angle = angle,
+                spinSpeed = 5 + math.random(0, 5)
+            })
+        elseif descendant:IsA("ParticleEmitter") then
+            descendant.Size = NumberSequence.new(descendant.Size.Keypoints[1].Value * 0.1)
+        end
+    end
+
+    local startTime = tick()
+    local duration = 2.0 
+
+    effectConnection = RunService.RenderStepped:Connect(function()
+        if not activeEffect or not activeEffect.Parent then
+            if effectConnection then effectConnection:Disconnect() end
+            return
+        end
+
+        local currentChar = LocalPlayer.Character
+        local currentRoot = currentChar and currentChar:FindFirstChild("HumanoidRootPart")
+        if not currentRoot then return end
+
+        local elapsed = tick() - startTime
+
+        if not exploded then
+            local progress = math.min(elapsed / duration, 1)
+            local currentRadius = (1 - progress) * 20 
+            local currentHeight = progress * 25
+
+            for _, data in ipairs(partsData) do
+                if data.part and data.part.Parent then
+                    local currentAngle = math.rad(data.angle + elapsed * data.spinSpeed * 100)
+
+                    local orbitX = math.cos(currentAngle) * currentRadius
+                    local orbitZ = math.sin(currentAngle) * currentRadius
+
+                    local targetCFrame = CFrame.new(orbitX, currentHeight, orbitZ)
+                    data.part.CFrame = currentRoot.CFrame * targetCFrame 
+                end
+            end
+
+            if progress >= 1 then
+                exploded = true
+                if impactSound then impactSound:Play() end
+
+                for _, data in ipairs(partsData) do
+                    if data.part and data.part.Parent then
+                        data.part.Anchored = false 
+                        data.part.CanCollide = false
+
+                        local randomDir = Vector3.new(
+                            math.random(-10, 10), 
+                            math.random(5, 15), 
+                            math.random(-10, 10)
+                        ).Unit
+
+                        data.part.AssemblyLinearVelocity = randomDir * 100 
+
+                        for _, p in ipairs(data.part:GetDescendants()) do
+                            if p:IsA("ParticleEmitter") then
+                                p:Emit(15)
+                            end
+                        end
+
+                        Debris:AddItem(data.part, 1.5)
+                    end
+                end
+
+                if effectConnection then effectConnection:Disconnect() end
+
+                task.delay(2, function()
+                    if activeEffect then activeEffect:Destroy() end
+                    activeEffect = nil
+                    partsData = {}
+                    isPlaying = false
+                end)
+            end
+        end
+    end)
+end
+
+GoalEvent.OnClientEvent:Connect(function(...)
+    local args = {...}
+    if args[1] == LocalPlayer then
+        print("[V61] Твой гол! Запускаю Star Bomb.")
+        PlayStarBomb()
+    end
+end)
+
+print("[V61] 6XD HUB + ENGLISH DISTANCE загружен.")
